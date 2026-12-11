@@ -78,6 +78,8 @@ footer{text-align:center;color:#f9a8d4;padding:26px 16px 36px;font-size:.9rem}
     <a class="btn" href="#terbaru">▶ Tonton Sekarang</a>
   </div></div>
   <div class="chips" id="kategori"></div>
+  <h2 style="margin:18px 0 4px;font-size:1.15rem">⭐ Kategori Artis</h2>
+  <div class="chips" id="artisChips" style="margin-top:8px"></div>
   <section id="terbaru"><h2>🔥 Terbaru</h2><div class="grid" id="gridNew"></div></section>
   <section id="populer"><h2>❤️ Paling Populer</h2><div class="grid" id="gridPop"></div></section>
 </main>
@@ -103,7 +105,7 @@ let FILMS=[
  {t:"Romansa di Tepi Pantai",c:"Romantis",d:"1:33:54",v:"141 rb",g:"linear-gradient(135deg,#9d174d,#fb923c)"},
  {t:"Api di Balik Pintu",c:"Hot",d:"1:26:08",v:"312 rb",g:"linear-gradient(135deg,#450a0a,#dc2626)"}
 ];
-let cat="Semua",query="";
+let cat="Semua",query="",artist="Semua Artis";
 const chips=document.getElementById("kategori");
 chips.innerHTML=CATS.map(c=>'<button type="button" data-cat="'+c+'" class="'+(c===cat?"on":"")+'">'+c+'</button>').join("");
 chips.querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;chips.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render();});
@@ -113,10 +115,14 @@ function card(f){
   const thumb=f.poster?'<img src="'+f.poster+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'';
   return '<article class="card" data-title="'+esc(f.t)+'" data-meta="'+esc(f.c)+' · '+esc(f.d)+' · '+esc(f.v||"0")+' ditonton" data-video="'+esc(f.video||"")+'">'
   +'<div class="thumb" style="background:'+(f.g||"linear-gradient(135deg,#9f1239,#f43f5e)")+'">'+thumb+'<div class="play" style="position:relative">▶</div><span class="dur">'+esc(f.d)+'</span></div>'
-  +'<div class="meta"><h3>'+esc(f.t)+'</h3><p>'+esc(f.c)+' · '+esc(f.v||"0")+' ditonton</p></div></article>';
+  +'<div class="meta"><h3>'+esc(f.t)+'</h3><p>'+(f.artist?esc(f.artist)+' · ':'')+esc(f.c)+' · '+esc(f.v||"0")+' ditonton</p></div></article>';
 }
 function render(){
-  const list=FILMS.filter(f=>(cat==="Semua"||f.c===cat)&&f.t.toLowerCase().includes(query));
+  const artists=["Semua Artis",...new Set(FILMS.map(f=>f.artist).filter(Boolean))];
+  const ac=document.getElementById("artisChips");
+  ac.innerHTML=artists.map(a=>'<button type="button" data-artist="'+esc(a)+'" class="'+(a===artist?"on":"")+'">'+esc(a)+'</button>').join("");
+  ac.querySelectorAll("button").forEach(b=>b.onclick=()=>{artist=b.dataset.artist;render();});
+  const list=FILMS.filter(f=>(cat==="Semua"||f.c===cat)&&(artist==="Semua Artis"||f.artist===artist)&&(f.t.toLowerCase().includes(query)||(f.artist||"").toLowerCase().includes(query)));
   document.getElementById("gridNew").innerHTML=list.map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
   document.getElementById("gridPop").innerHTML=[...list].reverse().map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
   document.querySelectorAll(".card").forEach(el=>el.onclick=()=>{

@@ -44,6 +44,7 @@ label{font-size:.88rem;color:#f9a8d4;display:block;margin-bottom:6px}
       <label>Judul film</label><input id="fTitle" placeholder="Judul film">
       <label>Kategori</label>
       <select id="fCat"><option>Romantis</option><option>Hot</option><option>Drama Cinta</option><option>Pasangan</option><option>Malam Pertama</option><option>Bulan Madu</option></select>
+      <label>Artis</label><input id="fArtist" placeholder="Nama artis">
       <label>Durasi (contoh 1:42:10)</label><input id="fDur" placeholder="1:42:10">
       <label>Poster / foto (upload gambar)</label><input id="fPoster" type="file" accept="image/*">
       <label>Link video (mp4 langsung / embed)</label><input id="fVideo" placeholder="https://…/video.mp4">
@@ -82,14 +83,14 @@ $("addBtn").onclick=async()=>{
   const t=$("fTitle").value.trim();if(!t){$("addMsg").textContent="Judul wajib diisi.";return;}
   $("addMsg").textContent="Menyimpan…";
   let poster="";const pf=$("fPoster").files[0];if(pf)poster=await compress(pf);
-  const film={t:t,c:$("fCat").value,d:$("fDur").value.trim()||"—",v:"0",poster:poster,video:$("fVideo").value.trim(),createdAt:Date.now()};
-  try{await db.ref("rizzadultSite/films").push(film);$("addMsg").textContent="Film ditambahkan ✓";$("fTitle").value="";$("fDur").value="";$("fVideo").value="";$("fPoster").value="";}
+  const film={t:t,artist:$("fArtist").value.trim(),c:$("fCat").value,d:$("fDur").value.trim()||"—",v:"0",poster:poster,video:$("fVideo").value.trim(),createdAt:Date.now()};
+  try{await db.ref("rizzadultSite/films").push(film);$("addMsg").textContent="Film ditambahkan ✓";$("fTitle").value="";$("fArtist").value="";$("fDur").value="";$("fVideo").value="";$("fPoster").value="";}
   catch(e){$("addMsg").textContent="Gagal menyimpan: "+e.message+" (cek Rules database sudah dipublish?)";}
 };
 function loadFilms(){
   db.ref("rizzadultSite/films").on("value",snap=>{
     const v=snap.val()||{};const items=Object.entries(v).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
-    $("filmList").innerHTML=items.length?items.map(([id,f])=>'<div class="film">'+(f.poster?'<img src="'+f.poster+'">':'<img>')+'<div class="info"><h3>'+f.t+'</h3><p>'+f.c+' · '+f.d+'</p></div><button class="btn ghost" data-del="'+id+'">Hapus</button></div>').join(""):"Belum ada film. Tambahkan lewat form di atas.";
+    $("filmList").innerHTML=items.length?items.map(([id,f])=>'<div class="film">'+(f.poster?'<img src="'+f.poster+'">':'<img>')+'<div class="info"><h3>'+f.t+'</h3><p>'+(f.artist?f.artist+' · ':'')+f.c+' · '+f.d+'</p></div><button class="btn ghost" data-del="'+id+'">Hapus</button></div>').join(""):"Belum ada film. Tambahkan lewat form di atas.";
     document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus film ini?"))await db.ref("rizzadultSite/films/"+b.dataset.del).remove();});
   });
 }
