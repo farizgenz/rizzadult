@@ -71,6 +71,26 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
 .meta p{color:#fca5a5!important}footer{color:#ef4444!important;font-weight:600}
 .age-box,.player-screen{background:linear-gradient(140deg,#000000,#2a0000,#7f1d1d)!important;border-color:rgba(220,38,38,.55)!important}
 .card input,.card select,input,select{background:rgba(0,0,0,.7)!important;border-color:rgba(220,38,38,.45)!important;color:#fff7ed!important}
+
+/* liquid hitam-merah + header mobile */
+.bg-anim{background:radial-gradient(60% 50% at 15% 10%,rgba(220,38,38,.55),transparent 60%),radial-gradient(55% 45% at 85% 20%,rgba(185,28,28,.5),transparent 60%),radial-gradient(70% 60% at 50% 90%,rgba(127,29,29,.65),transparent 65%),linear-gradient(120deg,#000,#1a0000,#450a0a,#000)!important;background-size:200% 200%,200% 200%,200% 200%,300% 300%!important;animation:bgMove 18s ease-in-out infinite!important}
+header{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(18px) saturate(180%)!important;-webkit-backdrop-filter:blur(18px) saturate(180%)}
+.card,.chips button,.age-box{background:rgba(20,0,0,.45)!important;backdrop-filter:blur(14px) saturate(160%)!important;-webkit-backdrop-filter:blur(14px) saturate(160%)}
+.search input{background:rgba(0,0,0,.45)!important;backdrop-filter:blur(12px)}
+.head-btns{display:none;gap:8px;margin-left:auto}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(220,38,38,.55);background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(12px)}
+.mobile-menu{display:none;flex-direction:column;gap:4px;padding:10px clamp(14px,3vw,40px) 14px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:#fff;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:14px;background:rgba(220,38,38,.14);border:1px solid rgba(220,38,38,.35)}
+@media(max-width:760px){
+  .header-inner{flex-wrap:nowrap}
+  nav{display:none!important}
+  .head-btns{display:flex}
+  .search{display:none}
+  .search.open{display:block;flex:1 1 100%;order:3}
+  .header-inner{flex-wrap:wrap}
+  .logo{font-size:1.35rem}
+}
 </style></head>
 <body><div class="bg-anim"></div>
 <div class="age-gate" id="ageGate"><div class="age-box">
@@ -88,9 +108,18 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
     <a href="#terbaru">Terbaru</a>
     <a href="#populer">Populer</a>
     <a href="#kategori">Kategori</a>
+    <a href="#artis">Artis</a>
     <a href="admin.html">Admin</a>
   </nav>
   <div class="search"><input id="searchInput" placeholder="Cari film…"></div>
+  <div class="head-btns">
+    <button class="icon-btn" id="searchToggle" type="button" aria-label="Cari film"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+    <button class="icon-btn" id="burgerBtn" type="button" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#">🏠 Beranda</a>
+  <a href="#artis">⭐ Artis</a>
 </div></header>
 <main>
   <div class="hero"><div class="hero-slides" id="heroSlides"></div><div class="hero-inner">
@@ -99,7 +128,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
     <a class="btn" href="#terbaru">▶ Tonton Sekarang</a>
   </div></div>
   <div class="chips" id="kategori"></div>
-  <h2 style="margin:18px 0 4px;font-size:1.15rem">⭐ Kategori Artis</h2>
+  <h2 id="artis" style="margin:18px 0 4px;font-size:1.15rem">⭐ Kategori Artis</h2>
   <div class="chips" id="artisChips" style="margin-top:8px"></div>
   <section id="terbaru"><h2>🔥 Terbaru</h2><div class="grid" id="gridNew"></div></section>
   <section id="populer"><h2>❤️ Paling Populer</h2><div class="grid" id="gridPop"></div></section>
