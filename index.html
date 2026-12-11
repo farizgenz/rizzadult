@@ -203,5 +203,9 @@ document.getElementById("player").addEventListener("click",e=>{if(e.target.id===
 const gate=document.getElementById("ageGate");
 if(sessionStorage.getItem("rizzAdult18")==="1")gate.style.display="none";
 document.getElementById("ageYes").onclick=()=>{sessionStorage.setItem("rizzAdult18","1");gate.style.display="none";};
+const st=document.getElementById("searchToggle"),bb=document.getElementById("burgerBtn"),mm=document.getElementById("mobileMenu"),sb=document.querySelector(".search");
+st.onclick=()=>{sb.classList.toggle("open");mm.classList.remove("open");if(sb.classList.contains("open"))document.getElementById("searchInput").focus();};
+bb.onclick=()=>{mm.classList.toggle("open");sb.classList.remove("open");};
+mm.querySelectorAll("a").forEach(a=>a.onclick=()=>mm.classList.remove("open"));
 </script>
 </body></html>
