@@ -20,7 +20,7 @@ nav a.active{background:linear-gradient(90deg,#e11d48,#f97316);color:#fff}
 .search input{width:100%;padding:10px 16px;border-radius:999px;border:1px solid rgba(244,114,182,.45);background:rgba(59,5,24,.7);color:#ffe9f2;font:inherit}
 main{padding:18px clamp(14px,3vw,40px) 40px}
 .hero{position:relative;margin:32px calc(10px - clamp(14px,3vw,40px)) 10px;border-radius:18px;overflow:hidden;min-height:calc(100dvh - 20px);display:flex;align-items:flex-end;background:linear-gradient(120deg,#4c0519,#9f1239 45%,#ea580c);background-size:260% 100%;animation:gradShift 14s ease-in-out infinite;box-shadow:0 20px 50px rgba(190,24,93,.4)}
-.hero-inner{padding:60px clamp(20px,4vw,56px) 34px;background:linear-gradient(transparent,rgba(20,3,10,.88));width:100%}
+.hero-slides{position:absolute;inset:0}.hero-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s ease}.hero-slides img.on{opacity:1}.hero-inner{position:relative;z-index:2;padding:60px clamp(20px,4vw,56px) 34px;background:linear-gradient(transparent,rgba(20,3,10,.88));width:100%}
 .hero h1{margin:0 0 8px;font-size:clamp(1.8rem,4.5vw,3rem)}
 .hero p{margin:0 0 18px;color:#fecdd3;max-width:620px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border:none;border-radius:999px;color:#fff;font-weight:800;cursor:pointer;text-decoration:none;background:linear-gradient(90deg,#e11d48,#f43f5e,#fb923c,#f43f5e,#e11d48);background-size:260% 100%;animation:gradShift 6s linear infinite;box-shadow:0 10px 26px rgba(225,29,72,.5)}
@@ -72,7 +72,7 @@ footer{text-align:center;color:#f9a8d4;padding:26px 16px 36px;font-size:.9rem}
   <div class="search"><input id="searchInput" placeholder="Cari film…"></div>
 </div></header>
 <main>
-  <div class="hero"><div class="hero-inner">
+  <div class="hero"><div class="hero-slides" id="heroSlides"></div><div class="hero-inner">
     <h1>Film Hot &amp; Romantis Pilihan</h1>
     <p>Koleksi film dewasa bertema cinta, gairah, dan romansa — tampil dengan desain gelap menggoda khas RizzAdult.</p>
     <a class="btn" href="#terbaru">▶ Tonton Sekarang</a>
@@ -136,7 +136,18 @@ function render(){
   });
 }
 render();
-try{firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));render();}});}catch(e){}
+let manualSlides=[],heroTimer=null,heroIdx=0;
+function paintHero(){
+  const imgs=manualSlides.length?manualSlides:FILMS.map(f=>f.poster).filter(Boolean);
+  const box=document.getElementById("heroSlides");
+  box.innerHTML=imgs.map((src,i)=>'<img src="'+src+'" class="'+(i===0?"on":"")+'" alt="">').join("");
+  heroIdx=0;clearInterval(heroTimer);
+  if(imgs.length>1){heroTimer=setInterval(()=>{const els=box.querySelectorAll("img");if(!els.length)return;els[heroIdx].classList.remove("on");heroIdx=(heroIdx+1)%els.length;els[heroIdx].classList.add("on");},10000);}
+}
+try{
+  firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));render();paintHero();}});
+  firebase.database().ref("rizzadultSite/jumboSlides").on("value",snap=>{const v=snap.val();manualSlides=v?Object.values(v).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.img).filter(Boolean):[];paintHero();});
+}catch(e){}
 document.getElementById("playerClose").onclick=()=>{document.getElementById("player").style.display="none";document.getElementById("playerScreen").innerHTML="";};
 document.getElementById("player").addEventListener("click",e=>{if(e.target.id==="player")e.target.style.display="none";});
 const gate=document.getElementById("ageGate");

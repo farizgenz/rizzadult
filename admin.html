@@ -52,6 +52,14 @@ label{font-size:.88rem;color:#f9a8d4;display:block;margin-bottom:6px}
       <div class="msg" id="addMsg"></div>
     </div>
     <div class="card">
+      <h2>🌆 Jumbotron</h2>
+      <p style="color:#f9a8d4;margin:0 0 12px;font-size:.92rem">Upload foto/gambar jumbotron manual di sini (bisa beberapa sekaligus, tampil bergantian tiap 10 detik). Kalau kosong, jumbotron otomatis memakai poster film yang sudah diupload.</p>
+      <input id="jumboFiles" type="file" accept="image/*" multiple>
+      <button class="btn" id="jumboBtn">⬆️ Upload Jumbotron</button>
+      <div class="msg" id="jumboMsg"></div>
+      <div id="jumboList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
+    </div>
+    <div class="card">
       <h2>📋 Daftar Film</h2>
       <div id="filmList">Memuat…</div>
     </div>
@@ -77,8 +85,8 @@ $("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("adm
 $("registerBtn").onclick=async()=>{try{await auth.createUserWithEmailAndPassword($("admEmail").value.trim(),$("admPass").value);msg("Daftar berhasil, kamu sudah masuk.");}catch(e){msg("Daftar gagal: "+e.message);}};
 $("resetBtn").onclick=async()=>{try{await auth.sendPasswordResetEmail($("admEmail").value.trim());msg("Link reset password dikirim ke email.");}catch(e){msg("Gagal: "+e.message);}};
 $("logoutBtn").onclick=()=>auth.signOut();
-auth.onAuthStateChanged(u=>{$("loginCard").hidden=!!u;$("panel").hidden=!u;if(u)loadFilms();});
-function compress(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const max=900,sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.82));};img.onerror=rej;img.src=URL.createObjectURL(file);});}
+auth.onAuthStateChanged(u=>{$("loginCard").hidden=!!u;$("panel").hidden=!u;if(u){loadFilms();loadJumbo();}});
+function compress(file,maxDim){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const max=maxDim||900,sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.82));};img.onerror=rej;img.src=URL.createObjectURL(file);});}
 let editingId=null,filmsCache={};
 function resetForm(){editingId=null;$("formTitle").textContent="🎬 Tambah Film";$("addBtn").textContent="➕ Tambah Film";$("cancelEditBtn").hidden=true;$("fTitle").value="";$("fArtist").value="";$("fDur").value="";$("fVideo").value="";$("fPoster").value="";}
 $("cancelEditBtn").onclick=()=>{resetForm();$("addMsg").textContent="Edit dibatalkan.";};
@@ -101,6 +109,21 @@ $("addBtn").onclick=async()=>{
     }
   }catch(e){$("addMsg").textContent="Gagal menyimpan: "+e.message+" (cek Rules database sudah dipublish?)";}
 };
+
+$("jumboBtn").onclick=async()=>{
+  const files=[...$("jumboFiles").files];if(!files.length){$("jumboMsg").textContent="Pilih foto/gambar dulu.";return;}
+  $("jumboMsg").textContent="Mengupload "+files.length+" gambar…";
+  try{for(const f of files){const img=await compress(f,1600);await db.ref("rizzadultSite/jumboSlides").push({img:img,createdAt:Date.now()});}
+  $("jumboFiles").value="";$("jumboMsg").textContent="Jumbotron terupload ✓";}
+  catch(e){$("jumboMsg").textContent="Gagal upload: "+e.message;}
+};
+function loadJumbo(){
+  db.ref("rizzadultSite/jumboSlides").on("value",snap=>{
+    const v=snap.val()||{};const items=Object.entries(v).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+    $("jumboList").innerHTML=items.length?items.map(([id,x])=>'<div style="position:relative"><img src="'+x.img+'" style="width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block"><button class="btn ghost" data-jdel="'+id+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>').join(""):'<span style="color:#f9a8d4;font-size:.9rem">Belum ada jumbotron manual — website memakai poster film.</span>';
+    document.querySelectorAll("[data-jdel]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus gambar jumbotron ini?"))await db.ref("rizzadultSite/jumboSlides/"+b.dataset.jdel).remove();});
+  });
+}
 function loadFilms(){
   db.ref("rizzadultSite/films").on("value",snap=>{
     const v=snap.val()||{};filmsCache=v;const items=Object.entries(v).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
