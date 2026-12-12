@@ -269,16 +269,38 @@ function artistNames(){const set=new Set(FILMS.map(f=>f.artist).filter(Boolean))
 function artistProfile(name){return ARTIST_PROFILES[slugify(name)]||{};}
 function artistPhoto(name){const pr=artistProfile(name);if(pr.photo)return pr.photo;const f=FILMS.find(x=>x.artist===name&&x.poster);return f?f.poster:"";}
 function artistCount(name){return FILMS.filter(f=>f.artist===name).length;}
-function showHome(){["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","terbaru","populer","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
+
+/* routing /artis dan /artis/nama-artis */
+const BASE_PATH=location.pathname.includes("/rizzadult/")?"/rizzadult":"";
+let pendingRoute=null,routeReady=false;
+function setRoute(path){const url=BASE_PATH+path;if(location.pathname!==url)history.pushState({}, "", url);}
+function applyRoute(path){
+  const parts=path.replace(/^\/+|\/+$/g,"").split("/").filter(Boolean);
+  const idx=parts.indexOf("artis");
+  if(idx===-1){showHome();return;}
+  const slug=parts[idx+1];
+  if(!slug){openAllArtists(true);return;}
+  const name=artistNames().find(n=>slugify(n)===slug);
+  if(name)openArtist(name,true);
+  else if(!routeReady)pendingRoute=path;
+  else openAllArtists(true);
+}
+window.addEventListener("popstate",()=>applyRoute(location.pathname));
+(function initRoute(){
+  const q=new URLSearchParams(location.search).get("route");
+  if(q){history.replaceState({},"",BASE_PATH+q);pendingRoute=q;}
+  else if(location.pathname.includes("/artis"))pendingRoute=location.pathname;
+})();
+function showHome(noRoute){if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","terbaru","populer","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
 function hideHome(){["heroBox","heroDots","artis","artisChips","terbaru","populer","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
-function openAllArtists(){
+function openAllArtists(noRoute){if(!noRoute)setRoute("/artis");
   hideHome();document.getElementById("artistPage").hidden=true;
   const sec=document.getElementById("allArtists");sec.hidden=false;
   document.getElementById("artistGrid").innerHTML=artistNames().map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Belum ada artis.</p>';
   document.querySelectorAll(".artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
   window.scrollTo({top:0,behavior:"smooth"});
 }
-function openArtist(name){
+function openArtist(name,noRoute){if(!noRoute)setRoute("/artis/"+slugify(name));
   hideHome();document.getElementById("allArtists").hidden=true;
   const sec=document.getElementById("artistPage");sec.hidden=false;
   const pr=artistProfile(name);
@@ -376,8 +398,8 @@ heroBox.addEventListener("touchend",e=>{
   if(Math.abs(dx)>40){heroGo(heroIdx+(dx<0?1:-1));heroAuto();}
 },{passive:true});
 try{
-  firebase.database().ref("rizzadultSite/artists").on("value",snap=>{ARTIST_PROFILES=snap.val()||{};render();});
-  firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));render();paintHero();}});
+  firebase.database().ref("rizzadultSite/artists").on("value",snap=>{ARTIST_PROFILES=snap.val()||{};render();if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}});
+  firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));render();paintHero();if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}}});
   firebase.database().ref("rizzadultSite/ageCover").on("value",snap=>{const v=snap.val();const im=document.getElementById("ageCoverImg");if(v&&v.img){im.src=v.img;im.style.display="block";const bd=document.getElementById("ageBackdrop");bd.src=v.img;bd.style.display="block";}});
   firebase.database().ref("rizzadultSite/jumboSecs").on("value",snap=>{const v=Number(snap.val());if(v>0){heroSecs=v;heroAuto();}});
   firebase.database().ref("rizzadultSite/jumboSlides").on("value",snap=>{const v=snap.val();manualSlides=v?Object.values(v).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.img).filter(Boolean):[];paintHero();});
