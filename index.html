@@ -91,6 +91,20 @@ header{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(18px) saturate(
   .header-inner{flex-wrap:wrap}
   .logo{font-size:1.35rem}
 }
+
+/* gerbang 18+ cover */
+#ageGate{padding:0;background:#000}
+.age-cover{position:relative;width:min(520px,100%);height:100dvh;max-height:100dvh;overflow:hidden;background:linear-gradient(160deg,#2a0000,#000 60%);display:flex;flex-direction:column;justify-content:flex-end}
+.age-cover img.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+.age-cover .fade{position:absolute;inset:0;background:linear-gradient(transparent 34%,rgba(0,0,0,.55) 52%,#000 72%)}
+.age-cover .isi{position:relative;z-index:2;padding:26px 22px 30px;text-align:left}
+.age-cover h2{margin:0 0 10px;font-size:1.9rem;font-weight:900;color:#fff}
+.age-cover p{margin:0 0 18px;color:#c9c9c9;line-height:1.55;font-size:1rem}
+.age-cover p b{color:#fff}.age-cover p .red{color:#ef4444;font-weight:600}
+.age-cover .confirm{width:100%;justify-content:center;padding:16px;font-size:1.05rem;border-radius:14px;background:linear-gradient(90deg,#dc2626,#b91c1c)!important;color:#fff!important}
+.age-cover .note{margin:16px 0 0;text-align:center;font-size:.85rem;color:#9a9a9a}
+.age-cover .leave{display:block;text-align:center;margin-top:12px;color:#8a8a8a;text-decoration:none;font-size:.9rem}
+@media(min-width:560px){.age-cover{height:min(92dvh,860px);border-radius:22px}}
 </style></head>
 <body><div class="bg-anim"></div>
 <div class="age-gate" id="passGate" style="z-index:300"><div class="age-box">
@@ -103,12 +117,15 @@ header{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(18px) saturate(
   <div id="passMsg" style="min-height:22px;margin-top:8px;color:#fca5a5;font-size:.9rem"></div>
   <div class="row"><button class="btn" id="passBtn" type="button">🔓 Masuk</button></div>
 </div></div>
-<div class="age-gate" id="ageGate"><div class="age-box">
-  <h2>🔥 RI<span class="zz">ZZ</span>ADULT</h2><p style="margin:-4px 0 10px;color:#ef4444;font-weight:600">Tempatnya Mamahku Yang Hot</p>
-  <p>Website ini berisi konten film dewasa bertema hot &amp; romantis. Kamu harus berusia <b>18 tahun ke atas</b> untuk masuk.</p>
-  <div class="row">
-    <button class="btn" id="ageYes" type="button">Saya 18+ — Masuk</button>
-    <a class="btn ghost" href="https://farizgenz.github.io/farizgenz/">Keluar</a>
+<div class="age-gate" id="ageGate"><div class="age-cover">
+  <img class="cover" id="ageCoverImg" alt="" style="display:none">
+  <div class="fade"></div>
+  <div class="isi">
+    <h2>Konfirmasi Usia</h2>
+    <p>Website ini ditujukan untuk pengguna berusia <b>18 tahun ke atas</b>. Dengan melanjutkan, kamu menyatakan sudah cukup umur dan menyetujui <span class="red">Ketentuan Layanan</span> kami.</p>
+    <button class="btn confirm" id="ageYes" type="button">Konfirmasi — Saya 18+</button>
+    <p class="note">Segala kemiripan antara konten di website ini dengan orang sungguhan adalah kebetulan semata.</p>
+    <a class="leave" href="https://farizgenz.github.io/farizgenz/">Keluar</a>
   </div>
 </div></div>
 <header><div class="header-inner">
@@ -207,6 +224,7 @@ function paintHero(){
 }
 try{
   firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));render();paintHero();}});
+  firebase.database().ref("rizzadultSite/ageCover").on("value",snap=>{const v=snap.val();const im=document.getElementById("ageCoverImg");if(v&&v.img){im.src=v.img;im.style.display="block";}});
   firebase.database().ref("rizzadultSite/jumboSlides").on("value",snap=>{const v=snap.val();manualSlides=v?Object.values(v).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.img).filter(Boolean):[];paintHero();});
 }catch(e){}
 document.getElementById("playerClose").onclick=()=>{document.getElementById("player").style.display="none";document.getElementById("playerScreen").innerHTML="";};
