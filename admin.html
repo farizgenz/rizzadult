@@ -152,6 +152,7 @@ $("registerBtn").onclick=async()=>{try{await auth.createUserWithEmailAndPassword
 $("resetBtn").onclick=async()=>{try{await auth.sendPasswordResetEmail($("admEmail").value.trim());msg("Link reset password dikirim ke email.");}catch(e){msg("Gagal: "+e.message);}};
 $("logoutBtn").onclick=()=>auth.signOut();
 
+function esc(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
 const DEFAULT_CATS=["Romantis","Hot","Drama Cinta","Pasangan","Malam Pertama","Bulan Madu"];
 let catsCache=null;
 function loadCats(){
