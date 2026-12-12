@@ -41,6 +41,11 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
 .meta p,footer{color:#fca5a5!important}
 .age-box,.player-screen{background:linear-gradient(140deg,#000000,#2a0000,#7f1d1d)!important;border-color:rgba(220,38,38,.55)!important}
 .card input,.card select,input,select{background:rgba(0,0,0,.7)!important;border-color:rgba(220,38,38,.45)!important;color:#fff7ed!important}
+
+.suggest-wrap{position:relative}
+.suggest-box{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#1c0508;border:1px solid rgba(220,38,38,.6);border-radius:12px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.suggest-box button{display:block;width:100%;text-align:left;background:none;border:none;color:#fff;padding:11px 14px;cursor:pointer;font:inherit}
+.suggest-box button:hover{background:rgba(220,38,38,.25)}
 </style></head>
 <body><div class="bg-anim"></div>
 <header><div class="logo">RI<span class="zz">ZZ</span>ADULT</div><div style="color:#f9a8d4">Admin</div></header>
@@ -65,7 +70,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
       <label>Judul film</label><input id="fTitle" placeholder="Judul film">
       <label>Kategori</label>
       <select id="fCat"><option>Romantis</option><option>Hot</option><option>Drama Cinta</option><option>Pasangan</option><option>Malam Pertama</option><option>Bulan Madu</option></select>
-      <label>Artis</label><input id="fArtist" placeholder="Nama artis">
+      <label>Artis</label><div class="suggest-wrap"><input id="fArtist" placeholder="Nama artis — ketik untuk saran" autocomplete="off"><div class="suggest-box" id="fArtistSuggest" hidden></div></div>
       <label>Durasi (contoh 1:42:10)</label><input id="fDur" placeholder="1:42:10">
       <label>Poster / foto (upload gambar)</label><input id="fPoster" type="file" accept="image/*">
       <label>Link video (mp4 langsung / embed)</label><input id="fVideo" placeholder="https://…/video.mp4">
@@ -102,7 +107,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
       <label>Pilih Artis</label>
       <select id="artistSelect"></select>
       <label>atau nama artis baru</label>
-      <input id="artistNew" placeholder="Nama artis baru (kosongkan jika memilih di atas)">
+      <div class="suggest-wrap"><input id="artistNew" placeholder="Nama artis baru (kosongkan jika memilih di atas)" autocomplete="off"><div class="suggest-box" id="artistNewSuggest" hidden></div></div>
       <label>Foto profil artis</label>
       <input id="artistPhoto" type="file" accept="image/*">
       <div id="artistPhotoPreview" style="margin:8px 0"></div>
@@ -281,6 +286,24 @@ function loadArtistsAdmin(){
   db.ref("rizzadultSite/artists").on("value",snap=>{ARTIST_PROFILES=snap.val()||{};refreshArtistAdmin();});
   db.ref("rizzadultSite/films").on("value",snap=>{const v=snap.val()||{};FILM_ARTISTS=[...new Set(Object.values(v).map(f=>f.artist).filter(Boolean))];refreshArtistAdmin();});
 }
+
+function allArtistNames(){const set=new Set(FILM_ARTISTS);Object.values(ARTIST_PROFILES).forEach(a=>{if(a&&a.name)set.add(a.name);});return [...set].sort((a,b)=>a.localeCompare(b));}
+function attachSuggest(inputId,boxId){
+  const inp=$(inputId),box=$(boxId);if(!inp||!box)return;
+  const show=()=>{
+    const q=inp.value.trim().toLowerCase();
+    const list=allArtistNames().filter(n=>!q||n.toLowerCase().includes(q)).slice(0,8);
+    if(!list.length){box.hidden=true;return;}
+    box.innerHTML=list.map(n=>'<button type="button">'+n.replace(/</g,"&lt;")+'</button>').join("");
+    box.hidden=false;
+    box.querySelectorAll("button").forEach(b=>b.onmousedown=e=>{e.preventDefault();inp.value=b.textContent;box.hidden=true;inp.dispatchEvent(new Event("input"));inp.focus();});
+  };
+  inp.addEventListener("input",show);
+  inp.addEventListener("focus",show);
+  inp.addEventListener("blur",()=>setTimeout(()=>box.hidden=true,150));
+}
+attachSuggest("fArtist","fArtistSuggest");
+attachSuggest("artistNew","artistNewSuggest");
 function loadFilms(){
   db.ref("rizzadultSite/films").on("value",snap=>{
     const v=snap.val()||{};filmsCache=v;const items=Object.entries(v).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
