@@ -255,7 +255,7 @@ function refreshArtistAdmin(){
 }
 function showArtistAdmin(){
   const name=currentArtistName();const pr=ARTIST_PROFILES[slugify(name)]||{};
-  $("artistPhotoPreview").innerHTML=pr.photo?'<img src="'+pr.photo+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #dc2626">':'<span style="color:#f9a8d4;font-size:.88rem">Belum ada foto profil — website memakai poster filmnya.</span>';
+  $("artistPhotoPreview").innerHTML=pr.photo?'<img src="'+pr.photo+'" style="width:120px;aspect-ratio:3/4;object-fit:cover;border-radius:16px;border:3px solid #dc2626">':'<span style="color:#f9a8d4;font-size:.88rem">Belum ada foto profil — website memakai poster filmnya.</span>';
   const items=pr.jumbo?Object.entries(pr.jumbo).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0)):[];
   $("artistJumboList").innerHTML=items.length?items.map(([id,x])=>'<div style="position:relative"><img src="'+x.img+'" style="width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block"><button class="btn ghost" data-ajdel="'+id+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>').join(""):'<span style="color:#f9a8d4;font-size:.88rem">Belum ada jumbotron artis — halaman artis memakai poster filmnya.</span>';
   document.querySelectorAll("[data-ajdel]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus gambar jumbotron artis ini?"))await db.ref("rizzadultSite/artists/"+slugify(currentArtistName())+"/jumbo/"+b.dataset.ajdel).remove();});
