@@ -66,6 +66,13 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
   </div>
   <div id="panel" hidden>
     <div class="card">
+      <h2>🎬 Kelola Kategori</h2>
+      <label>Nama kategori baru</label><input id="newCat" placeholder="Contoh: Komedi">
+      <button class="btn" id="addCatBtn">➕ Tambah Kategori</button>
+      <div id="catList" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px"></div>
+      <div class="msg" id="catMsg"></div>
+    </div>
+    <div class="card">
       <h2 id="formTitle">🎬 Tambah Film</h2>
       <label>Judul film</label><input id="fTitle" placeholder="Judul film">
       <label>Kategori</label>
@@ -144,7 +151,37 @@ $("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("adm
 $("registerBtn").onclick=async()=>{try{await auth.createUserWithEmailAndPassword($("admEmail").value.trim(),$("admPass").value);msg("Daftar berhasil, kamu sudah masuk.");}catch(e){msg("Daftar gagal: "+e.message);}};
 $("resetBtn").onclick=async()=>{try{await auth.sendPasswordResetEmail($("admEmail").value.trim());msg("Link reset password dikirim ke email.");}catch(e){msg("Gagal: "+e.message);}};
 $("logoutBtn").onclick=()=>auth.signOut();
-auth.onAuthStateChanged(u=>{$("loginCard").hidden=!!u;$("panel").hidden=!u;if(u){loadFilms();loadJumbo();loadAgeCover();loadJumboSecs();loadArtistsAdmin();}});
+
+const DEFAULT_CATS=["Romantis","Hot","Drama Cinta","Pasangan","Malam Pertama","Bulan Madu"];
+let catsCache=null;
+function loadCats(){
+  db.ref("rizzadultSite/categories").on("value",snap=>{
+    catsCache=snap.val();
+    if(!catsCache){ // pertama kali: simpan kategori bawaan
+      const seed={};DEFAULT_CATS.forEach((n,i)=>{seed["cat"+i]={name:n,createdAt:i};});
+      db.ref("rizzadultSite/categories").set(seed);return;
+    }
+    const entries=Object.entries(catsCache).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+    const cur=$("fCat").value;
+    $("fCat").innerHTML=entries.map(([id,c])=>'<option>'+esc(c.name)+'</option>').join("");
+    if(entries.some(([,c])=>c.name===cur))$("fCat").value=cur;
+    $("catList").innerHTML=entries.map(([id,c])=>'<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(220,38,38,.18);border:1px solid rgba(220,38,38,.5);border-radius:999px;padding:6px 8px 6px 14px">'+esc(c.name)+'<button type="button" data-delcat="'+id+'" title="Hapus kategori" style="border:none;background:#dc2626;color:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer">✕</button></span>').join("")||"Belum ada kategori.";
+    document.querySelectorAll("[data-delcat]").forEach(b=>b.onclick=async()=>{
+      const c=catsCache[b.dataset.delcat];
+      if(!confirm("Hapus kategori \""+(c?c.name:"")+"\"? Film yang sudah pakai kategori ini tetap ada."))return;
+      await db.ref("rizzadultSite/categories/"+b.dataset.delcat).remove();
+      $("catMsg").textContent="Kategori dihapus ✓";
+    });
+  });
+}
+$("addCatBtn").onclick=async()=>{
+  const name=$("newCat").value.trim();
+  if(!name){$("catMsg").textContent="Isi nama kategorinya dulu ya.";return;}
+  if(catsCache&&Object.values(catsCache).some(c=>c.name.toLowerCase()===name.toLowerCase())){$("catMsg").textContent="Kategori itu sudah ada.";return;}
+  await db.ref("rizzadultSite/categories").push({name:name,createdAt:Date.now()});
+  $("newCat").value="";$("catMsg").textContent="Kategori \""+name+"\" ditambahkan ✓";
+};
+auth.onAuthStateChanged(u=>{$("loginCard").hidden=!!u;$("panel").hidden=!u;if(u){loadCats();loadFilms();loadJumbo();loadAgeCover();loadJumboSecs();loadArtistsAdmin();}});
 function compress(file,maxDim){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const max=maxDim||1600,sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.93)); /* HD */};img.onerror=rej;img.src=URL.createObjectURL(file);});}
 let editingId=null,filmsCache={};
 function resetForm(){editingId=null;$("formTitle").textContent="🎬 Tambah Film";$("addBtn").textContent="➕ Tambah Film";$("cancelEditBtn").hidden=true;$("fTitle").value="";$("fArtist").value="";$("fDur").value="";$("fVideo").value="";$("fPoster").value="";}

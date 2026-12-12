@@ -240,7 +240,7 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
 <script>
 const firebaseConfig={apiKey:"AIzaSyDKrMxNHB63hORbasQMj7JNb7UyqHhBCtw",authDomain:"rizzadult-aa028.firebaseapp.com",databaseURL:"https://rizzadult-aa028-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"rizzadult-aa028",storageBucket:"rizzadult-aa028.firebasestorage.app",messagingSenderId:"958017798851",appId:"1:958017798851:web:d6a18777a31fc861675876"};
 try{firebase.initializeApp(firebaseConfig);}catch(e){}
-const CATS=["Semua","Romantis","Hot","Drama Cinta","Pasangan","Malam Pertama","Bulan Madu"];
+let CATS=["Semua","Romantis","Hot","Drama Cinta","Pasangan","Malam Pertama","Bulan Madu"];
 let FILMS=[
  {t:"Cinta di Bawah Lampu Kota",c:"Romantis",d:"1:42:10",v:"128 rb",g:"linear-gradient(135deg,#9f1239,#f43f5e)"},
  {t:"Gairah Tengah Malam",c:"Hot",d:"1:28:45",v:"256 rb",g:"linear-gradient(135deg,#7f1d1d,#ea580c)"},
@@ -253,8 +253,10 @@ let FILMS=[
 ];
 let cat="Semua",query="",artist="Semua Artis";
 const chips=document.getElementById("kategori");
-chips.innerHTML=CATS.map(c=>'<button type="button" data-cat="'+c+'" class="'+(c===cat?"on":"")+'">'+c+'</button>').join("");
-chips.querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;chips.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render();document.getElementById("terbaru").scrollIntoView({behavior:"smooth"});});
+function paintCats(){if(!CATS.includes(cat))cat="Semua";
+  chips.innerHTML=CATS.map(c=>'<button type="button" data-cat="'+esc(c)+'" class="'+(c===cat?"on":"")+'">'+esc(c)+'</button>').join("");
+  chips.querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;chips.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render();document.getElementById("terbaru").scrollIntoView({behavior:"smooth"});});}
+paintCats();
 document.getElementById("searchInput").addEventListener("input",e=>{query=e.target.value.toLowerCase();render();});
 function esc(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
 function card(f){
@@ -430,6 +432,7 @@ heroBox.addEventListener("touchend",e=>{
   if(Math.abs(dx)>40){heroGo(heroIdx+(dx<0?1:-1));heroAuto();}
 },{passive:true});
 try{
+  firebase.database().ref("rizzadultSite/categories").on("value",snap=>{const v=snap.val();if(v){const names=Object.values(v).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.name).filter(Boolean);CATS=["Semua",...names];paintCats();render();}});
   firebase.database().ref("rizzadultSite/artists").on("value",snap=>{ARTIST_PROFILES=snap.val()||{};render();if(currentView==="artist"&&currentArtist)openArtist(currentArtist,true);else if(currentView==="artis")openAllArtists(true);if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}});
   firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));render();paintHero();if(currentView==="artist"&&currentArtist)openArtist(currentArtist,true);else if(currentView==="artis")openAllArtists(true);if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}}});
   firebase.database().ref("rizzadultSite/ageCover").on("value",snap=>{const v=snap.val();const im=document.getElementById("ageCoverImg");if(v&&v.img){im.src=v.img;im.style.display="block";const bd=document.getElementById("ageBackdrop");bd.src=v.img;bd.style.display="block";}});
