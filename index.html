@@ -136,6 +136,22 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
 @keyframes ageLiquid{0%{transform:translate(-3%,-2%) scale(1) rotate(0deg)}50%{transform:translate(3%,2%) scale(1.12) rotate(4deg)}100%{transform:translate(-2%,3%) scale(1.06) rotate(-4deg)}}
 #ageGate img.backdrop{display:none!important}
 .age-cover{z-index:1}
+
+/* halaman artis */
+.artist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin:14px 0 8px}
+.artist-card{cursor:pointer;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(220,38,38,.35);border-radius:18px;padding:16px 10px;transition:transform .25s}
+.artist-card:hover{transform:translateY(-4px)}
+.artist-card img,.artist-ava{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 10px;border:3px solid #dc2626;background:linear-gradient(135deg,#7f1d1d,#dc2626)}
+.artist-ava{display:flex;align-items:center;justify-content:center;font-size:2.2rem}
+.artist-card b{display:block;font-size:1rem}
+.artist-card span{color:#fca5a5;font-size:.85rem}
+.artist-jumbo{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#1a0000;margin:10px 0}
+@media(min-width:761px){.artist-jumbo{aspect-ratio:auto;height:min(72dvh,760px)}}
+.artist-jumbo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.artist-jumbo img.on{opacity:1}
+.artist-head{display:flex;gap:16px;align-items:center;margin:16px 0 6px}
+.artist-head img,.artist-head .artist-ava{width:84px;height:84px;margin:0}
+.back-btn{background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.6);color:#fff;border-radius:999px;padding:9px 18px;cursor:pointer;font:inherit}
 </style></head>
 <body><div class="bg-anim"></div>
 <div class="age-gate" id="passGate" style="z-index:300"><div class="age-box">
@@ -186,11 +202,24 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
     <a class="btn" href="#terbaru">▶ Tonton Sekarang</a>
   </div></div>
   <div class="hero-dots" id="heroDots"></div>
+
+  <section id="allArtists" hidden>
+    <button class="back-btn" id="allArtistsBack" type="button">← Kembali</button>
+    <h2 style="margin:16px 0 4px">⭐ Semua Artis</h2>
+    <div class="artist-grid" id="artistGrid"></div>
+  </section>
+  <section id="artistPage" hidden>
+    <button class="back-btn" id="artistBack" type="button">← Kembali</button>
+    <div class="artist-jumbo" id="artistJumbo"></div>
+    <div class="artist-head" id="artistHead"></div>
+    <h2 id="artistFilmsTitle">🎬 Video</h2>
+    <div class="grid" id="artistFilms"></div>
+  </section>
   <h2 id="artis" style="margin:18px 0 4px;font-size:1.15rem">⭐ Kategori Artis</h2>
   <div class="chips" id="artisChips" style="margin-top:8px"></div>
   <section id="terbaru"><h2>🔥 Terbaru</h2><div class="grid" id="gridNew"></div></section>
   <section id="populer"><h2>❤️ Paling Populer</h2><div class="grid" id="gridPop"></div></section>
-  <h2 style="margin:26px 0 4px;font-size:1.15rem">🎬 Kategori</h2>
+  <h2 id="kategoriTitle" style="margin:26px 0 4px;font-size:1.15rem">🎬 Kategori</h2>
   <div class="chips" id="kategori" style="margin-top:8px"></div>
 </main>
 <footer>RIZZADULT - Tempatnya Mamahku Yang Hot · khusus 18+</footer>
@@ -227,11 +256,50 @@ function card(f){
   +'<div class="thumb" style="background:'+(f.g||"linear-gradient(135deg,#9f1239,#f43f5e)")+'">'+thumb+'<div class="play" style="position:relative">▶</div><span class="dur">'+esc(f.d)+'</span></div>'
   +'<div class="meta"><h3>'+esc(f.t)+'</h3><p>'+(f.artist?esc(f.artist)+' · ':'')+esc(f.c)+' · '+esc(f.v||"0")+' ditonton</p></div></article>';
 }
+
+let ARTIST_PROFILES={},artistJumboTimer=null;
+function slugify(n){return n.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function artistNames(){const set=new Set(FILMS.map(f=>f.artist).filter(Boolean));Object.values(ARTIST_PROFILES).forEach(a=>{if(a&&a.name)set.add(a.name);});return [...set].sort((a,b)=>a.localeCompare(b));}
+function artistProfile(name){return ARTIST_PROFILES[slugify(name)]||{};}
+function artistPhoto(name){const pr=artistProfile(name);if(pr.photo)return pr.photo;const f=FILMS.find(x=>x.artist===name&&x.poster);return f?f.poster:"";}
+function artistCount(name){return FILMS.filter(f=>f.artist===name).length;}
+function showHome(){["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","terbaru","populer","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
+function hideHome(){["heroBox","heroDots","artis","artisChips","terbaru","populer","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
+function openAllArtists(){
+  hideHome();document.getElementById("artistPage").hidden=true;
+  const sec=document.getElementById("allArtists");sec.hidden=false;
+  document.getElementById("artistGrid").innerHTML=artistNames().map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Belum ada artis.</p>';
+  document.querySelectorAll(".artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function openArtist(name){
+  hideHome();document.getElementById("allArtists").hidden=true;
+  const sec=document.getElementById("artistPage");sec.hidden=false;
+  const pr=artistProfile(name);
+  const jumbo=pr.jumbo?Object.values(pr.jumbo).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.img).filter(Boolean):[];
+  const imgs=jumbo.length?jumbo:FILMS.filter(f=>f.artist===name&&f.poster).map(f=>f.poster);
+  const jb=document.getElementById("artistJumbo");
+  jb.innerHTML=imgs.length?imgs.map((src,i)=>'<img src="'+src+'" class="'+(i===0?"on":"")+'" alt="">').join(""):'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3rem">⭐</div>';
+  clearInterval(artistJumboTimer);
+  if(imgs.length>1){let idx=0;artistJumboTimer=setInterval(()=>{const els=jb.querySelectorAll("img");if(!els.length)return;els[idx].classList.remove("on");idx=(idx+1)%els.length;els[idx].classList.add("on");},Math.max(1,heroSecs)*1000);}
+  const ph=artistPhoto(name);
+  document.getElementById("artistHead").innerHTML=(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<div><h2 style="margin:0">'+esc(name)+'</h2><div style="color:#fca5a5">'+artistCount(name)+' video</div></div>';
+  document.getElementById("artistFilmsTitle").textContent="🎬 Video "+name;
+  const list=FILMS.filter(f=>f.artist===name);
+  document.getElementById("artistFilms").innerHTML=list.map(card).join("")||'<p>Belum ada video.</p>';
+  bindCards();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("allArtistsBack").onclick=showHome;
+document.getElementById("artistBack").onclick=openAllArtists;
+document.querySelectorAll('a[href="#artis"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openAllArtists();}));
+function bindCards(){document.querySelectorAll(".card").forEach(el=>el.onclick=()=>{openPlayer(el);});}
+function openPlayer(el){document.getElementById("playerTitle").textContent=el.dataset.title;document.getElementById("playerMeta").textContent=el.dataset.meta;const vid=el.dataset.video,scr=document.getElementById("playerScreen");if(vid&&/\.(mp4|webm|mov)(\?|$)/i.test(vid)){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}else if(vid){scr.innerHTML='<iframe src="'+vid+'" allowfullscreen style="width:100%;height:100%;border:0;border-radius:18px;background:#000"></iframe>';scr.style.padding="0";}else{scr.innerHTML='<div style="font-size:3rem">▶</div><div>Pemutar film — konten video akan tampil di sini setelah diupload admin.</div>';scr.style.padding="20px";}document.getElementById("player").style.display="flex";}
 function render(){
   const artists=["Semua Artis",...new Set(FILMS.map(f=>f.artist).filter(Boolean))];
   const ac=document.getElementById("artisChips");
   ac.innerHTML=artists.map(a=>'<button type="button" data-artist="'+esc(a)+'" class="'+(a===artist?"on":"")+'">'+esc(a)+'</button>').join("");
-  ac.querySelectorAll("button").forEach(b=>b.onclick=()=>{artist=b.dataset.artist;render();});
+  ac.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.artist==="Semua Artis")openAllArtists();else openArtist(b.dataset.artist);});
   const list=FILMS.filter(f=>(cat==="Semua"||f.c===cat)&&(artist==="Semua Artis"||f.artist===artist)&&(f.t.toLowerCase().includes(query)||(f.artist||"").toLowerCase().includes(query)));
   document.getElementById("gridNew").innerHTML=list.map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
   document.getElementById("gridPop").innerHTML=[...list].reverse().map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
@@ -301,6 +369,7 @@ heroBox.addEventListener("touchend",e=>{
   if(Math.abs(dx)>40){heroGo(heroIdx+(dx<0?1:-1));heroAuto();}
 },{passive:true});
 try{
+  firebase.database().ref("rizzadultSite/artists").on("value",snap=>{ARTIST_PROFILES=snap.val()||{};render();});
   firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));render();paintHero();}});
   firebase.database().ref("rizzadultSite/ageCover").on("value",snap=>{const v=snap.val();const im=document.getElementById("ageCoverImg");if(v&&v.img){im.src=v.img;im.style.display="block";const bd=document.getElementById("ageBackdrop");bd.src=v.img;bd.style.display="block";}});
   firebase.database().ref("rizzadultSite/jumboSecs").on("value",snap=>{const v=Number(snap.val());if(v>0){heroSecs=v;heroAuto();}});
