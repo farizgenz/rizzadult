@@ -285,6 +285,23 @@ function applyRoute(path){
   else if(!routeReady)pendingRoute=path;
   else openAllArtists(true);
 }
+
+/* pastikan halaman artis terisi setelah refresh langsung ke /artis/nama-artis */
+let routeTries=0;
+const routeRetry=setInterval(()=>{
+  routeTries++;
+  const path=location.pathname;
+  if(path.includes("/artis/")){
+    const slug=path.split("/artis/")[1].replace(/\/$/,"");
+    const name=artistNames().find(n=>slugify(n)===slug);
+    const filmsBox=document.getElementById("artistFilms");
+    if(name&&filmsBox&&!filmsBox.querySelector(".card"))openArtist(name,true);
+    if(name&&filmsBox&&filmsBox.querySelector(".card"))clearInterval(routeRetry);
+  }else if(path.endsWith("/artis")){
+    if(currentView!=="artis")openAllArtists(true);else clearInterval(routeRetry);
+  }else clearInterval(routeRetry);
+  if(routeTries>40)clearInterval(routeRetry);
+},500);
 window.addEventListener("popstate",()=>applyRoute(location.pathname));
 (function initRoute(){
   const q=new URLSearchParams(location.search).get("route");
