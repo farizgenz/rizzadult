@@ -302,6 +302,20 @@ const routeRetry=setInterval(()=>{
   }else clearInterval(routeRetry);
   if(routeTries>40)clearInterval(routeRetry);
 },500);
+
+/* muat data artis+film secepatnya saat refresh langsung ke halaman artis */
+if(pendingRoute&&pendingRoute.includes("/artis")){
+  const dbUrl="https://rizzadult-aa028-default-rtdb.asia-southeast1.firebasedatabase.app/rizzadultSite";
+  Promise.all([
+    fetch(dbUrl+"/artists.json").then(r=>r.json()).catch(()=>null),
+    fetch(dbUrl+"/films.json").then(r=>r.json()).catch(()=>null)
+  ]).then(([a,f])=>{
+    if(a)ARTIST_PROFILES=a;
+    if(f)FILMS=Object.values(f).sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));
+    render();
+    if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}
+  });
+}
 window.addEventListener("popstate",()=>applyRoute(location.pathname));
 (function initRoute(){
   const q=new URLSearchParams(location.search).get("route");
