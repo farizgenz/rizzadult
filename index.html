@@ -251,7 +251,9 @@ function heroGo(i){
     setTimeout(()=>{
       track.style.transition="none";
       track.style.transform="translateX(-"+(target*100)+"%)";
-      requestAnimationFrame(()=>{track.style.transition="";fade.remove();});
+      void track.offsetWidth; // paksa browser menerapkan posisi baru sebelum transisi hidup lagi
+      fade.remove();
+      setTimeout(()=>{track.style.transition="";},60);
     },920);
   }else if(track){
     track.style.transform="translateX(-"+(target*100)+"%)";
