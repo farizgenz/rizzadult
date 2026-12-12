@@ -160,7 +160,13 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
 .artist-head img,.artist-head .artist-ava{opacity:1!important;position:relative;width:104px;aspect-ratio:3/4;height:auto;object-fit:cover;border-radius:14px;border:3px solid #dc2626;margin:0;flex:none}
 .artist-head h2{text-shadow:0 2px 10px rgba(0,0,0,.9)}
 @media(max-width:760px){.artist-head{left:10px;bottom:10px;padding:6px 12px 6px 6px;gap:10px;border-radius:16px}.artist-head img,.artist-head .artist-ava{width:40px;border-width:2px;border-radius:10px}.artist-head h2{font-size:1rem}}
-</style></head>
+</style><style id="homeArtistsCss">
+.home-artist-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:14px 0 8px}
+.home-artist-grid .artist-card:nth-child(n+16){display:none}
+@media(max-width:760px){.home-artist-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+.home-artist-grid .artist-card:nth-child(n+7){display:none}}
+</style>
+</head>
 <body><div class="bg-anim"></div>
 <div class="age-gate" id="passGate" style="z-index:300"><div class="age-box">
   <h2>🔒 Masukkan Password</h2>
@@ -225,6 +231,11 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
   <div class="chips" id="artisChips" style="margin-top:8px"></div>
   <section id="terbaru"><h2>🔥 Terbaru</h2><div class="grid" id="gridNew"></div></section>
   <section id="populer"><h2>❤️ Paling Populer</h2><div class="grid" id="gridPop"></div></section>
+  <section id="homeArtists">
+    <h2 style="margin:26px 0 4px;font-size:1.15rem">⭐ Semua Artis</h2>
+    <div class="home-artist-grid" id="homeArtistGrid"></div>
+    <div style="text-align:center;margin:14px 0 4px"><button class="btn" id="lihatSemuaArtis" type="button">Lihat Semua Artis</button></div>
+  </section>
   <h2 id="kategoriTitle" style="margin:26px 0 4px;font-size:1.15rem">🎬 Kategori</h2>
   <div class="chips" id="kategori" style="margin-top:8px"></div>
 </main>
@@ -325,8 +336,8 @@ if(pendingRoute&&pendingRoute.includes("/artis")){
     if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}
   });
 }
-function showHome(noRoute){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","terbaru","populer","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
-function hideHome(){["heroBox","heroDots","artis","artisChips","terbaru","populer","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
+function showHome(noRoute){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","terbaru","populer","homeArtists","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
+function hideHome(){["heroBox","heroDots","artis","artisChips","terbaru","populer","homeArtists","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
 function openAllArtists(noRoute){currentView="artis";currentArtist=null;if(!noRoute)setRoute("/artis");
   hideHome();document.getElementById("artistPage").hidden=true;
   const sec=document.getElementById("allArtists");sec.hidden=false;
@@ -356,11 +367,26 @@ function openArtist(name,noRoute){currentView="artist";currentArtist=name;if(!no
 document.querySelectorAll('a[href="#artis"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openAllArtists();}));
 function bindCards(){document.querySelectorAll(".card").forEach(el=>el.onclick=()=>{openPlayer(el);});}
 function openPlayer(el){document.getElementById("playerTitle").textContent=el.dataset.title;document.getElementById("playerMeta").textContent=el.dataset.meta;const vid=el.dataset.video,scr=document.getElementById("playerScreen");if(vid&&/\.(mp4|webm|mov)(\?|$)/i.test(vid)){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}else if(vid){scr.innerHTML='<iframe src="'+vid+'" allowfullscreen style="width:100%;height:100%;border:0;border-radius:18px;background:#000"></iframe>';scr.style.padding="0";}else{scr.innerHTML='<div style="font-size:3rem">▶</div><div>Pemutar film — konten video akan tampil di sini setelah diupload admin.</div>';scr.style.padding="20px";}document.getElementById("player").style.display="flex";}
+
+let homeArtistOrder=null;
+function paintHomeArtists(){
+  const names=artistNames();
+  if(!homeArtistOrder||homeArtistOrder.length!==names.length){
+    homeArtistOrder=[...names];
+    for(let i=homeArtistOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[homeArtistOrder[i],homeArtistOrder[j]]=[homeArtistOrder[j],homeArtistOrder[i]];}
+  }
+  document.getElementById("homeArtistGrid").innerHTML=homeArtistOrder.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Belum ada artis.</p>';
+  document.querySelectorAll("#homeArtistGrid .artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
+  const btn=document.getElementById("lihatSemuaArtis");
+  btn.style.display=names.length>6?"":"none";
+  btn.onclick=()=>openAllArtists();
+}
 function render(){
   const artists=["Semua Artis",...new Set(FILMS.map(f=>f.artist).filter(Boolean))];
   const ac=document.getElementById("artisChips");
   ac.innerHTML=artists.map(a=>'<button type="button" data-artist="'+esc(a)+'" class="'+(a===artist?"on":"")+'">'+esc(a)+'</button>').join("");
   ac.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.artist==="Semua Artis")openAllArtists();else openArtist(b.dataset.artist);});
+  paintHomeArtists();
   const list=FILMS.filter(f=>(cat==="Semua"||f.c===cat)&&(artist==="Semua Artis"||f.artist===artist)&&(f.t.toLowerCase().includes(query)||(f.artist||"").toLowerCase().includes(query)));
   document.getElementById("gridNew").innerHTML=list.map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
   document.getElementById("gridPop").innerHTML=[...list].reverse().map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
