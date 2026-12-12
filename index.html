@@ -285,11 +285,12 @@ function openArtist(name){
   const jumbo=pr.jumbo?Object.values(pr.jumbo).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.img).filter(Boolean):[];
   const imgs=jumbo.length?jumbo:FILMS.filter(f=>f.artist===name&&f.poster).map(f=>f.poster);
   const jb=document.getElementById("artistJumbo");
+  const headEl=document.getElementById("artistHead");if(headEl)sec.appendChild(headEl); // selamatkan foto/nama artis sebelum latar diganti
   jb.innerHTML=imgs.length?imgs.map((src,i)=>'<img src="'+src+'" class="'+(i===0?"on":"")+'" alt="">').join(""):'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3rem">⭐</div>';
   clearInterval(artistJumboTimer);
   if(imgs.length>1){let idx=0;artistJumboTimer=setInterval(()=>{const els=jb.querySelectorAll(":scope > img");if(!els.length)return;els[idx].classList.remove("on");idx=(idx+1)%els.length;els[idx].classList.add("on");},Math.max(1,heroSecs)*1000);}
   const ph=artistPhoto(name);
-  jb.appendChild(document.getElementById("artistHead"));document.getElementById("artistHead").innerHTML=(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<div><h2 style="margin:0">'+esc(name)+'</h2><div style="color:#fca5a5">'+artistCount(name)+' video</div></div>';
+  jb.appendChild(headEl);headEl.innerHTML=(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<div><h2 style="margin:0">'+esc(name)+'</h2><div style="color:#fca5a5">'+artistCount(name)+' video</div></div>';
   document.getElementById("artistFilmsTitle").textContent="🎬 Video "+name;
   const list=FILMS.filter(f=>f.artist===name);
   document.getElementById("artistFilms").innerHTML=list.map(card).join("")||'<p>Belum ada video.</p>';
