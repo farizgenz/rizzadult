@@ -162,7 +162,7 @@ function loadAgeCover(){
     $("ageCoverPrev").innerHTML=v&&v.img?'<img src="'+v.img+'" style="width:180px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block">':'<span style="color:#f9a8d4;font-size:.9rem">Belum ada cover — gerbang 18+ tampil polos hitam-merah.</span>';
   });
 }
-function loadJumbo();loadAgeCover(){
+function loadJumbo(){
   db.ref("rizzadultSite/jumboSlides").on("value",snap=>{
     const v=snap.val()||{};const items=Object.entries(v).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
     $("jumboList").innerHTML=items.length?items.map(([id,x])=>'<div style="position:relative"><img src="'+x.img+'" style="width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block"><button class="btn ghost" data-jdel="'+id+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>').join(""):'<span style="color:#f9a8d4;font-size:.9rem">Belum ada jumbotron manual — website memakai poster film.</span>';
