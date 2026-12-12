@@ -87,6 +87,12 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
       <input id="jumboFiles" type="file" accept="image/*" multiple>
       <button class="btn" id="jumboBtn">⬆️ Upload Jumbotron</button>
       <div class="msg" id="jumboMsg"></div>
+      <label style="display:block;margin-top:14px">⏱️ Waktu slide bergerak (detik per gambar)</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="jumboSecs" type="number" min="1" max="60" value="5" style="width:110px">
+        <button class="btn" id="jumboSecsBtn">💾 Simpan Waktu</button>
+      </div>
+      <div class="msg" id="jumboSecsMsg"></div>
       <div id="jumboList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
     </div>
     <div class="card">
@@ -115,7 +121,7 @@ $("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("adm
 $("registerBtn").onclick=async()=>{try{await auth.createUserWithEmailAndPassword($("admEmail").value.trim(),$("admPass").value);msg("Daftar berhasil, kamu sudah masuk.");}catch(e){msg("Daftar gagal: "+e.message);}};
 $("resetBtn").onclick=async()=>{try{await auth.sendPasswordResetEmail($("admEmail").value.trim());msg("Link reset password dikirim ke email.");}catch(e){msg("Gagal: "+e.message);}};
 $("logoutBtn").onclick=()=>auth.signOut();
-auth.onAuthStateChanged(u=>{$("loginCard").hidden=!!u;$("panel").hidden=!u;if(u){loadFilms();loadJumbo();loadAgeCover();}});
+auth.onAuthStateChanged(u=>{$("loginCard").hidden=!!u;$("panel").hidden=!u;if(u){loadFilms();loadJumbo();loadAgeCover();loadJumboSecs();}});
 function compress(file,maxDim){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const max=maxDim||900,sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.82));};img.onerror=rej;img.src=URL.createObjectURL(file);});}
 let editingId=null,filmsCache={};
 function resetForm(){editingId=null;$("formTitle").textContent="🎬 Tambah Film";$("addBtn").textContent="➕ Tambah Film";$("cancelEditBtn").hidden=true;$("fTitle").value="";$("fArtist").value="";$("fDur").value="";$("fVideo").value="";$("fPoster").value="";}
@@ -162,6 +168,13 @@ function loadAgeCover(){
     $("ageCoverPrev").innerHTML=v&&v.img?'<img src="'+v.img+'" style="width:180px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block">':'<span style="color:#f9a8d4;font-size:.9rem">Belum ada cover — gerbang 18+ tampil polos hitam-merah.</span>';
   });
 }
+
+$("jumboSecsBtn").onclick=async()=>{
+  const v=Math.max(1,Math.min(60,Number($("jumboSecs").value)||5));
+  try{await db.ref("rizzadultSite/jumboSecs").set(v);$("jumboSecsMsg").textContent="Waktu slide disimpan: "+v+" detik per gambar ✓";}
+  catch(e){$("jumboSecsMsg").textContent="Gagal menyimpan: "+e.message;}
+};
+function loadJumboSecs(){db.ref("rizzadultSite/jumboSecs").on("value",snap=>{const v=Number(snap.val());if(v>0)$("jumboSecs").value=v;});}
 function loadJumbo(){
   db.ref("rizzadultSite/jumboSlides").on("value",snap=>{
     const v=snap.val()||{};const items=Object.entries(v).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));

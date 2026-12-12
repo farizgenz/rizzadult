@@ -110,6 +110,18 @@ header{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(18px) saturate(
 #ageGate img.backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(.55);transform:scale(1.25)}
 .age-cover{z-index:1}
 @media(max-width:559px){#ageGate{padding:14px}.age-cover{height:calc(100dvh - 28px);border-radius:22px}}
+
+/* slide jumbotron */
+.hero-slides{overflow:hidden}
+.hero-track{display:flex;height:100%;transition:transform .8s cubic-bezier(.22,.8,.3,1)}
+.hero-track img{position:relative!important;flex:0 0 100%;width:100%;height:100%;object-fit:cover;opacity:1!important}
+.hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.5);color:#fff;font-size:26px;line-height:1;cursor:pointer;opacity:0;transition:opacity .25s;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.hero:hover .hero-arrow{opacity:1}
+.hero-arrow.prev{left:14px}.hero-arrow.next{right:14px}
+.hero-dots{display:flex;gap:7px;justify-content:center;margin:10px 0 2px}
+.hero-dots button{width:9px;height:9px;border-radius:999px;border:none;background:rgba(220,38,38,.4);cursor:pointer;padding:0;transition:all .3s}
+.hero-dots button.on{width:26px;background:#dc2626}
+@media(max-width:760px){.hero-arrow{display:none!important}}
 </style></head>
 <body><div class="bg-anim"></div>
 <div class="age-gate" id="passGate" style="z-index:300"><div class="age-box">
@@ -154,11 +166,12 @@ header{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(18px) saturate(
   <a href="#artis">⭐ Artis</a>
 </div></header>
 <main>
-  <div class="hero"><div class="hero-slides" id="heroSlides"></div><div class="hero-inner">
+  <div class="hero" id="heroBox"><div class="hero-slides" id="heroSlides"></div><button class="hero-arrow prev" id="heroPrev" type="button" aria-label="Slide sebelumnya">‹</button><button class="hero-arrow next" id="heroNext" type="button" aria-label="Slide berikutnya">›</button><div class="hero-inner">
     <h1>Film Hot &amp; Romantis Pilihan</h1>
     <p>Koleksi film berkualitas HD Premium</p>
     <a class="btn" href="#terbaru">▶ Tonton Sekarang</a>
   </div></div>
+  <div class="hero-dots" id="heroDots"></div>
   <h2 id="artis" style="margin:18px 0 4px;font-size:1.15rem">⭐ Kategori Artis</h2>
   <div class="chips" id="artisChips" style="margin-top:8px"></div>
   <section id="terbaru"><h2>🔥 Terbaru</h2><div class="grid" id="gridNew"></div></section>
@@ -219,17 +232,44 @@ function render(){
   });
 }
 render();
-let manualSlides=[],heroTimer=null,heroIdx=0;
+let manualSlides=[],heroTimer=null,heroIdx=0,heroSecs=5,heroCount=0;
+function heroGo(i){
+  if(!heroCount)return;
+  heroIdx=((i%heroCount)+heroCount)%heroCount;
+  const track=document.querySelector(".hero-track");
+  if(track)track.style.transform="translateX(-"+(heroIdx*100)+"%)";
+  document.querySelectorAll("#heroDots button").forEach((d,j)=>d.classList.toggle("on",j===heroIdx));
+}
+function heroAuto(){
+  clearInterval(heroTimer);
+  if(heroCount>1)heroTimer=setInterval(()=>heroGo(heroIdx+1),Math.max(1,heroSecs)*1000);
+}
 function paintHero(){
   const imgs=manualSlides.length?manualSlides:FILMS.map(f=>f.poster).filter(Boolean);
   const box=document.getElementById("heroSlides");
-  box.innerHTML=imgs.map((src,i)=>'<img src="'+src+'" class="'+(i===0?"on":"")+'" alt="">').join("");
-  heroIdx=0;clearInterval(heroTimer);
-  if(imgs.length>1){heroTimer=setInterval(()=>{const els=box.querySelectorAll("img");if(!els.length)return;els[heroIdx].classList.remove("on");heroIdx=(heroIdx+1)%els.length;els[heroIdx].classList.add("on");},10000);}
+  box.innerHTML=imgs.length?'<div class="hero-track">'+imgs.map(src=>'<img src="'+src+'" alt="">').join("")+'</div>':"";
+  heroCount=imgs.length;heroIdx=0;
+  const dots=document.getElementById("heroDots");
+  dots.innerHTML=imgs.length>1?imgs.map((_,i)=>'<button type="button" aria-label="Slide '+(i+1)+'" class="'+(i===0?"on":"")+'"></button>').join(""):"";
+  dots.querySelectorAll("button").forEach((d,i)=>d.onclick=()=>{heroGo(i);heroAuto();});
+  document.getElementById("heroPrev").style.display=imgs.length>1?"":"none";
+  document.getElementById("heroNext").style.display=imgs.length>1?"":"none";
+  heroGo(0);heroAuto();
 }
+document.getElementById("heroPrev").onclick=()=>{heroGo(heroIdx-1);heroAuto();};
+document.getElementById("heroNext").onclick=()=>{heroGo(heroIdx+1);heroAuto();};
+let heroTouchX=null;
+const heroBox=document.getElementById("heroBox");
+heroBox.addEventListener("touchstart",e=>{heroTouchX=e.touches[0].clientX;},{passive:true});
+heroBox.addEventListener("touchend",e=>{
+  if(heroTouchX===null)return;
+  const dx=e.changedTouches[0].clientX-heroTouchX;heroTouchX=null;
+  if(Math.abs(dx)>40){heroGo(heroIdx+(dx<0?1:-1));heroAuto();}
+},{passive:true});
 try{
   firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));render();paintHero();}});
   firebase.database().ref("rizzadultSite/ageCover").on("value",snap=>{const v=snap.val();const im=document.getElementById("ageCoverImg");if(v&&v.img){im.src=v.img;im.style.display="block";const bd=document.getElementById("ageBackdrop");bd.src=v.img;bd.style.display="block";}});
+  firebase.database().ref("rizzadultSite/jumboSecs").on("value",snap=>{const v=Number(snap.val());if(v>0){heroSecs=v;heroAuto();}});
   firebase.database().ref("rizzadultSite/jumboSlides").on("value",snap=>{const v=snap.val();manualSlides=v?Object.values(v).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.img).filter(Boolean):[];paintHero();});
 }catch(e){}
 document.getElementById("playerClose").onclick=()=>{document.getElementById("player").style.display="none";document.getElementById("playerScreen").innerHTML="";};
