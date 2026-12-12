@@ -303,6 +303,13 @@ const routeRetry=setInterval(()=>{
   if(routeTries>40)clearInterval(routeRetry);
 },500);
 
+window.addEventListener("popstate",()=>applyRoute(location.pathname));
+(function initRoute(){
+  const q=new URLSearchParams(location.search).get("route");
+  if(q){history.replaceState({},"",BASE_PATH+q);pendingRoute=q;}
+  else if(location.pathname.includes("/artis"))pendingRoute=location.pathname;
+})();
+
 /* muat data artis+film secepatnya saat refresh langsung ke halaman artis */
 if(pendingRoute&&pendingRoute.includes("/artis")){
   const dbUrl="https://rizzadult-aa028-default-rtdb.asia-southeast1.firebasedatabase.app/rizzadultSite";
@@ -316,12 +323,6 @@ if(pendingRoute&&pendingRoute.includes("/artis")){
     if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}
   });
 }
-window.addEventListener("popstate",()=>applyRoute(location.pathname));
-(function initRoute(){
-  const q=new URLSearchParams(location.search).get("route");
-  if(q){history.replaceState({},"",BASE_PATH+q);pendingRoute=q;}
-  else if(location.pathname.includes("/artis"))pendingRoute=location.pathname;
-})();
 function showHome(noRoute){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","terbaru","populer","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
 function hideHome(){["heroBox","heroDots","artis","artisChips","terbaru","populer","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
 function openAllArtists(noRoute){currentView="artis";currentArtist=null;if(!noRoute)setRoute("/artis");
