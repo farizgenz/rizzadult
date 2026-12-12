@@ -212,7 +212,6 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
   <div class="hero-dots" id="heroDots"></div>
 
   <section id="allArtists" hidden>
-    <button class="back-btn" id="allArtistsBack" type="button">← Kembali</button>
     <h2 style="margin:16px 0 4px">⭐ Semua Artis</h2>
     <div class="artist-grid" id="artistGrid"></div>
   </section>
@@ -354,7 +353,6 @@ function openArtist(name,noRoute){currentView="artist";currentArtist=name;if(!no
   bindCards();
   window.scrollTo({top:0,behavior:"smooth"});
 }
-document.getElementById("allArtistsBack").onclick=showHome;
 document.querySelectorAll('a[href="#artis"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openAllArtists();}));
 function bindCards(){document.querySelectorAll(".card").forEach(el=>el.onclick=()=>{openPlayer(el);});}
 function openPlayer(el){document.getElementById("playerTitle").textContent=el.dataset.title;document.getElementById("playerMeta").textContent=el.dataset.meta;const vid=el.dataset.video,scr=document.getElementById("playerScreen");if(vid&&/\.(mp4|webm|mov)(\?|$)/i.test(vid)){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}else if(vid){scr.innerHTML='<iframe src="'+vid+'" allowfullscreen style="width:100%;height:100%;border:0;border-radius:18px;background:#000"></iframe>';scr.style.padding="0";}else{scr.innerHTML='<div style="font-size:3rem">▶</div><div>Pemutar film — konten video akan tampil di sini setelah diupload admin.</div>';scr.style.padding="20px";}document.getElementById("player").style.display="flex";}
