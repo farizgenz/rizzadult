@@ -95,6 +95,24 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
       <div class="msg" id="jumboSecsMsg"></div>
       <p style="color:#f9a8d4;font-size:.88rem;margin:10px 0 0">↕️ Geser/drag gambar untuk mengubah urutan slide — urutan langsung tersimpan dan dipakai di website.</p><div id="jumboList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
     </div>
+
+    <div class="card">
+      <h2>🎤 Halaman Artis</h2>
+      <p style="color:#f9a8d4;font-size:.9rem">Setiap artis punya halaman sendiri di website dengan jumbotronnya sendiri. Pilih artis (dari film yang sudah diinput) atau ketik nama artis baru, lalu upload foto profil dan gambar jumbotronnya.</p>
+      <label>Pilih Artis</label>
+      <select id="artistSelect"></select>
+      <label>atau nama artis baru</label>
+      <input id="artistNew" placeholder="Nama artis baru (kosongkan jika memilih di atas)">
+      <label>Foto profil artis</label>
+      <input id="artistPhoto" type="file" accept="image/*">
+      <div id="artistPhotoPreview" style="margin:8px 0"></div>
+      <button class="btn" id="artistPhotoBtn">💾 Simpan Foto Artis</button>
+      <label style="margin-top:16px">Gambar jumbotron artis (bisa banyak sekaligus)</label>
+      <input id="artistJumboFiles" type="file" accept="image/*" multiple>
+      <button class="btn" id="artistJumboBtn">⬆️ Upload Jumbotron Artis</button>
+      <div id="artistJumboList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
+      <div class="msg" id="artistMsg"></div>
+    </div>
     <div class="card">
       <h2>📋 Daftar Film</h2>
       <div id="filmList">Memuat…</div>
@@ -121,7 +139,7 @@ $("loginBtn").onclick=async()=>{try{await auth.signInWithEmailAndPassword($("adm
 $("registerBtn").onclick=async()=>{try{await auth.createUserWithEmailAndPassword($("admEmail").value.trim(),$("admPass").value);msg("Daftar berhasil, kamu sudah masuk.");}catch(e){msg("Daftar gagal: "+e.message);}};
 $("resetBtn").onclick=async()=>{try{await auth.sendPasswordResetEmail($("admEmail").value.trim());msg("Link reset password dikirim ke email.");}catch(e){msg("Gagal: "+e.message);}};
 $("logoutBtn").onclick=()=>auth.signOut();
-auth.onAuthStateChanged(u=>{$("loginCard").hidden=!!u;$("panel").hidden=!u;if(u){loadFilms();loadJumbo();loadAgeCover();loadJumboSecs();}});
+auth.onAuthStateChanged(u=>{$("loginCard").hidden=!!u;$("panel").hidden=!u;if(u){loadFilms();loadJumbo();loadAgeCover();loadJumboSecs();loadArtistsAdmin();}});
 function compress(file,maxDim){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const max=maxDim||1600,sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;const x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",0.93)); /* HD */};img.onerror=rej;img.src=URL.createObjectURL(file);});}
 let editingId=null,filmsCache={};
 function resetForm(){editingId=null;$("formTitle").textContent="🎬 Tambah Film";$("addBtn").textContent="➕ Tambah Film";$("cancelEditBtn").hidden=true;$("fTitle").value="";$("fArtist").value="";$("fDur").value="";$("fVideo").value="";$("fPoster").value="";}
@@ -223,6 +241,46 @@ function loadJumbo(){
   });
 }
 function loadJumboRefresh(){db.ref("rizzadultSite/jumboSlides").once("value",snap=>{const v=snap.val()||{};const items=Object.entries(v).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));[...$("jumboList").querySelectorAll(".jitem")].forEach((el,i)=>{const badge=el.querySelector("span");if(badge)badge.textContent=i+1;});});}
+
+let ARTIST_PROFILES={},FILM_ARTISTS=[];
+function slugify(n){return n.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function currentArtistName(){const n=$("artistNew").value.trim();return n||$("artistSelect").value||"";}
+function refreshArtistAdmin(){
+  const set=new Set(FILM_ARTISTS);Object.values(ARTIST_PROFILES).forEach(a=>{if(a&&a.name)set.add(a.name);});
+  const names=[...set].sort((a,b)=>a.localeCompare(b));
+  const cur=$("artistSelect").value;
+  $("artistSelect").innerHTML=names.length?names.map(n=>'<option>'+n.replace(/</g,"&lt;")+'</option>').join(""):'<option value="">(belum ada artis)</option>';
+  if(names.includes(cur))$("artistSelect").value=cur;
+  showArtistAdmin();
+}
+function showArtistAdmin(){
+  const name=currentArtistName();const pr=ARTIST_PROFILES[slugify(name)]||{};
+  $("artistPhotoPreview").innerHTML=pr.photo?'<img src="'+pr.photo+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #dc2626">':'<span style="color:#f9a8d4;font-size:.88rem">Belum ada foto profil — website memakai poster filmnya.</span>';
+  const items=pr.jumbo?Object.entries(pr.jumbo).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0)):[];
+  $("artistJumboList").innerHTML=items.length?items.map(([id,x])=>'<div style="position:relative"><img src="'+x.img+'" style="width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block"><button class="btn ghost" data-ajdel="'+id+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>').join(""):'<span style="color:#f9a8d4;font-size:.88rem">Belum ada jumbotron artis — halaman artis memakai poster filmnya.</span>';
+  document.querySelectorAll("[data-ajdel]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus gambar jumbotron artis ini?"))await db.ref("rizzadultSite/artists/"+slugify(currentArtistName())+"/jumbo/"+b.dataset.ajdel).remove();});
+}
+$("artistSelect").onchange=showArtistAdmin;
+$("artistNew").oninput=showArtistAdmin;
+$("artistPhotoBtn").onclick=async()=>{
+  const name=currentArtistName();if(!name)return $("artistMsg").textContent="Pilih atau ketik nama artis dulu.";
+  const f=$("artistPhoto").files[0];if(!f)return $("artistMsg").textContent="Pilih foto profil dulu.";
+  try{await db.ref("rizzadultSite/artists/"+slugify(name)).update({name:name,photo:await compress(f,1024)});$("artistMsg").textContent="Foto artis "+name+" tersimpan ✓";}
+  catch(e){$("artistMsg").textContent="Gagal: "+e.message;}
+};
+$("artistJumboBtn").onclick=async()=>{
+  const name=currentArtistName();if(!name)return $("artistMsg").textContent="Pilih atau ketik nama artis dulu.";
+  const files=[...$("artistJumboFiles").files];if(!files.length)return $("artistMsg").textContent="Pilih gambar jumbotron dulu.";
+  try{
+    await db.ref("rizzadultSite/artists/"+slugify(name)).update({name:name});
+    for(const f of files){await db.ref("rizzadultSite/artists/"+slugify(name)+"/jumbo").push({img:await compress(f,2560),createdAt:Date.now()});}
+    $("artistMsg").textContent=files.length+" gambar jumbotron artis "+name+" terupload ✓";
+  }catch(e){$("artistMsg").textContent="Gagal: "+e.message;}
+};
+function loadArtistsAdmin(){
+  db.ref("rizzadultSite/artists").on("value",snap=>{ARTIST_PROFILES=snap.val()||{};refreshArtistAdmin();});
+  db.ref("rizzadultSite/films").on("value",snap=>{const v=snap.val()||{};FILM_ARTISTS=[...new Set(Object.values(v).map(f=>f.artist).filter(Boolean))];refreshArtistAdmin();});
+}
 function loadFilms(){
   db.ref("rizzadultSite/films").on("value",snap=>{
     const v=snap.val()||{};filmsCache=v;const items=Object.entries(v).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
