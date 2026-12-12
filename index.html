@@ -122,6 +122,20 @@ header{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(18px) saturate(
 .hero-dots button{width:9px;height:9px;border-radius:999px;border:none;background:rgba(220,38,38,.4);cursor:pointer;padding:0;transition:all .3s}
 .hero-dots button.on{width:26px;background:#dc2626}
 @media(max-width:760px){.hero-arrow{display:none!important}}
+
+/* gerbang konfirmasi: warna tetap hitam-merah, liquid bergerak */
+#ageGate{background:#000}
+#ageGate::before{content:"";position:absolute;inset:-40%;z-index:0;pointer-events:none;
+background:
+ radial-gradient(38% 32% at 22% 28%,rgba(220,38,38,.85),transparent 70%),
+ radial-gradient(34% 30% at 78% 20%,rgba(153,27,27,.9),transparent 70%),
+ radial-gradient(42% 36% at 70% 82%,rgba(220,38,38,.65),transparent 70%),
+ radial-gradient(30% 28% at 18% 85%,rgba(127,29,29,.9),transparent 70%),
+ linear-gradient(160deg,#000,#1a0000 55%,#000);
+filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
+@keyframes ageLiquid{0%{transform:translate(-3%,-2%) scale(1) rotate(0deg)}50%{transform:translate(3%,2%) scale(1.12) rotate(4deg)}100%{transform:translate(-2%,3%) scale(1.06) rotate(-4deg)}}
+#ageGate img.backdrop{display:none!important}
+.age-cover{z-index:1}
 </style></head>
 <body><div class="bg-anim"></div>
 <div class="age-gate" id="passGate" style="z-index:300"><div class="age-box">
