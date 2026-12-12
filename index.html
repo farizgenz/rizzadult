@@ -235,9 +235,27 @@ render();
 let manualSlides=[],heroTimer=null,heroIdx=0,heroSecs=5,heroCount=0;
 function heroGo(i){
   if(!heroCount)return;
-  heroIdx=((i%heroCount)+heroCount)%heroCount;
+  const target=((i%heroCount)+heroCount)%heroCount;
   const track=document.querySelector(".hero-track");
-  if(track)track.style.transform="translateX(-"+(heroIdx*100)+"%)";
+  const wrap=heroCount>1&&((heroIdx===heroCount-1&&target===0)||(heroIdx===0&&target===heroCount-1));
+  heroIdx=target;
+  if(track&&wrap){
+    // akhir -> awal (atau sebaliknya): fade smooth, bukan geser balik melewati semua gambar
+    const src=track.children[target]&&track.children[target].src;
+    const box=document.getElementById("heroSlides");
+    const fade=document.createElement("img");
+    fade.src=src;fade.alt="";
+    fade.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;z-index:3";
+    box.appendChild(fade);
+    requestAnimationFrame(()=>{fade.style.opacity="1";});
+    setTimeout(()=>{
+      track.style.transition="none";
+      track.style.transform="translateX(-"+(target*100)+"%)";
+      requestAnimationFrame(()=>{track.style.transition="";fade.remove();});
+    },920);
+  }else if(track){
+    track.style.transform="translateX(-"+(target*100)+"%)";
+  }
   document.querySelectorAll("#heroDots button").forEach((d,j)=>d.classList.toggle("on",j===heroIdx));
 }
 function heroAuto(){
