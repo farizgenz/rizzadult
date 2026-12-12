@@ -169,7 +169,7 @@ let FILMS=[
 let cat="Semua",query="",artist="Semua Artis";
 const chips=document.getElementById("kategori");
 chips.innerHTML=CATS.map(c=>'<button type="button" data-cat="'+c+'" class="'+(c===cat?"on":"")+'">'+c+'</button>').join("");
-chips.querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;chips.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render();});
+chips.querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;chips.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render();document.getElementById("terbaru").scrollIntoView({behavior:"smooth"});});
 document.getElementById("searchInput").addEventListener("input",e=>{query=e.target.value.toLowerCase();render();});
 function esc(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
 function card(f){
