@@ -166,6 +166,13 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
 @media(max-width:760px){.home-artist-grid{grid-template-columns:repeat(2,1fr);gap:12px}
 .home-artist-grid .artist-card:nth-child(n+7){display:none}}
 </style>
+<style id="ageSlideCss">
+#ageGate{transition:transform .8s cubic-bezier(.22,1,.36,1),opacity .8s ease;will-change:transform}
+#ageGate.age-slide-in{animation:ageSlideIn .8s cubic-bezier(.22,1,.36,1) both}
+@keyframes ageSlideIn{from{transform:translateY(-100%);opacity:.4}to{transform:translateY(0);opacity:1}}
+#passGate{transition:opacity .45s ease}
+#passGate.pass-fade-out{opacity:0;pointer-events:none}
+</style>
 </head>
 <body><div class="bg-anim"></div>
 <div class="age-gate" id="passGate" style="z-index:300"><div class="age-box">
@@ -481,7 +488,11 @@ document.getElementById("passEye").onclick=()=>{const show=passInput.type==="pas
 async function cekPass(){
   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(passInput.value));
   const hex=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
-  if(hex==="cdc4070fa368df9dbed504d3a87eb05eb95d6165e4870973aaf3041791caf0c7"){sessionStorage.setItem("rizzPass","1");passGate.style.display="none";}
+  if(hex==="cdc4070fa368df9dbed504d3a87eb05eb95d6165e4870973aaf3041791caf0c7"){sessionStorage.setItem("rizzPass","1");
+    const ageGateEl=document.getElementById("ageGate");
+    if(sessionStorage.getItem("rizzAdult18")!=="1"){ageGateEl.classList.remove("age-slide-in");void ageGateEl.offsetWidth;ageGateEl.classList.add("age-slide-in");}
+    passGate.classList.add("pass-fade-out");
+    setTimeout(()=>{passGate.style.display="none";},480);}
   else{document.getElementById("passMsg").textContent="Password salah, coba lagi ya.";passInput.select();}
 }
 document.getElementById("passBtn").onclick=cekPass;
