@@ -179,7 +179,7 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
   <h2>🔒 Masukkan Password</h2>
   <p>Masukkan password untuk masuk ke website ini.</p>
   <div style="position:relative;max-width:320px;margin:14px auto 0">
-    <input id="passInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Password" style="width:100%;padding:13px 46px 13px 16px;border-radius:999px;border:1px solid rgba(220,38,38,.6);background:rgba(0,0,0,.65);color:#fff;font:inherit;text-align:center">
+    <input id="passInput" autofocus type="password" inputmode="numeric" autocomplete="off" placeholder="Password" style="width:100%;padding:13px 46px 13px 16px;border-radius:999px;border:1px solid rgba(220,38,38,.6);background:rgba(0,0,0,.65);color:#fff;font:inherit;text-align:center">
     <button id="passEye" type="button" aria-label="Lihat password" title="Lihat password" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:none;border-radius:50%;background:transparent;color:#fca5a5;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
   </div>
   <div id="passMsg" style="min-height:22px;margin-top:8px;color:#fca5a5;font-size:.9rem"></div>
@@ -493,7 +493,10 @@ bb.onclick=()=>{mm.classList.toggle("open");sb.classList.remove("open");};
 mm.querySelectorAll("a").forEach(a=>a.onclick=()=>mm.classList.remove("open"));
 
 const passGate=document.getElementById("passGate"),passInput=document.getElementById("passInput");
-if(sessionStorage.getItem("rizzPass")==="1")passGate.style.display="none";else setTimeout(()=>passInput.focus(),80);
+if(sessionStorage.getItem("rizzPass")==="1")passGate.style.display="none";else{const fokusPass=()=>{if(passGate.style.display!=="none")passInput.focus({preventScroll:true});};
+fokusPass();setTimeout(fokusPass,150);setTimeout(fokusPass,500);
+window.addEventListener("load",fokusPass);
+passGate.addEventListener("click",e=>{if(e.target.id!=="passEye"&&e.target.id!=="passBtn")fokusPass();});}
 const EYE_OPEN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 document.getElementById("passEye").onclick=()=>{const show=passInput.type==="password";passInput.type=show?"text":"password";document.getElementById("passEye").innerHTML=show?EYE_OFF:EYE_OPEN;passInput.focus();};
