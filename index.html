@@ -479,7 +479,14 @@ document.getElementById("playerClose").onclick=()=>{document.getElementById("pla
 document.getElementById("player").addEventListener("click",e=>{if(e.target.id==="player")e.target.style.display="none";});
 const gate=document.getElementById("ageGate");
 if(sessionStorage.getItem("rizzAdult18")==="1")gate.style.display="none";
-document.getElementById("ageYes").onclick=()=>{sessionStorage.setItem("rizzAdult18","1");gate.style.display="none";};
+function ageEnter(){sessionStorage.setItem("rizzAdult18","1");gate.style.display="none";}
+document.getElementById("ageYes").onclick=ageEnter;
+document.addEventListener("keydown",e=>{
+if(e.key!=="Enter")return;
+if(gate.style.display==="none")return;
+const pg=document.getElementById("passGate");
+if(pg&&pg.style.display!=="none")return;
+e.preventDefault();ageEnter();});
 const st=document.getElementById("searchToggle"),bb=document.getElementById("burgerBtn"),mm=document.getElementById("mobileMenu"),sb=document.querySelector(".search");
 st.onclick=()=>{sb.classList.toggle("open");mm.classList.remove("open");if(sb.classList.contains("open"))document.getElementById("searchInput").focus();};
 bb.onclick=()=>{mm.classList.toggle("open");sb.classList.remove("open");};
