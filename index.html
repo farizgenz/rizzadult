@@ -82,6 +82,7 @@ header{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(18px) saturate(
 .icon-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(220,38,38,.55);background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(12px)}
 .mobile-menu{display:none;flex-direction:column;gap:4px;padding:10px clamp(14px,3vw,40px) 14px}
 .mobile-menu.open{display:flex}
+.mobile-menu a.active{background:#dc2626!important;color:#fff!important;border-color:#dc2626!important}
 .mobile-menu a{color:#fff;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:14px;background:rgba(220,38,38,.14);border:1px solid rgba(220,38,38,.35)}
 @media(max-width:760px){
   .header-inner{flex-wrap:nowrap}
@@ -545,6 +546,24 @@ function scan(){document.querySelectorAll("input,textarea").forEach(pasang);}
 scan();
 new MutationObserver(function(){scan();}).observe(document.documentElement,{childList:true,subtree:true});
 setInterval(scan,1500);
+})();
+</script>
+
+<script>
+(function(){
+function setMenuAktif(hash){
+var target=hash||"#";
+if(target==="#artis"||location.pathname.indexOf("/artis")>-1)target="#artis";
+document.querySelectorAll("header nav a, .mobile-menu a").forEach(function(a){
+var h=a.getAttribute("href");
+a.classList.toggle("active",h===target||(target==="#"&&h==="#"));
+});
+}
+document.querySelectorAll("header nav a, .mobile-menu a").forEach(function(a){
+a.addEventListener("click",function(){setMenuAktif(a.getAttribute("href"));});
+});
+window.addEventListener("hashchange",function(){setMenuAktif(location.hash);});
+setMenuAktif(location.hash);
 })();
 </script>
 </body></html>
