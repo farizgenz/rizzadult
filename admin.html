@@ -135,7 +135,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
 
     <div class="card">
       <h2>📰 Featured On</h2>
-      <p style="color:#f9a8d4;margin:0 0 12px;font-size:.92rem">Upload logo/gambar untuk bagian Featured On di beranda (di bawah Jumbotron Iklan 2, latar mengikuti tema RizzAdult, gambar otomatis jadi PNG transparan). Logo tampil berurutan sesuai urutan upload, rapih berjajar. Bisa upload banyak sekaligus.</p>
+      <p style="color:#f9a8d4;margin:0 0 12px;font-size:.92rem">Upload logo/gambar untuk bagian Featured On di beranda (di bawah Jumbotron Iklan 2, latar mengikuti tema RizzAdult, background polos logo (putih, hitam, atau warna polos lain) otomatis dihilangkan jadi PNG transparan, warna logo tetap aslinya). Logo tampil berurutan sesuai urutan upload, rapih berjajar. Bisa upload banyak sekaligus.</p>
       <label>Link tujuan (opsional, untuk upload berikutnya)</label>
       <input id="featLink" placeholder="https://…">
       <input id="featFiles" type="file" accept="image/*" multiple style="margin-top:10px">
@@ -513,30 +513,55 @@ document.querySelectorAll("[data-ad2del]").forEach(function(b){b.onclick=async f
 (function(){
 function db(){return firebase.database();}
 
-function featPng(file){return new Promise(function(res,rej){var img=new Image();img.onload=function(){
-var max=1024,sc=Math.min(1,max/Math.max(img.width,img.height));
-var c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+function featOlah(img){var max=1024,sc=Math.min(1,max/Math.max(img.width,img.height));
+var c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
 var x=c.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";
 x.drawImage(img,0,0,c.width,c.height);
-try{var d=x.getImageData(0,0,c.width,c.height),px=d.data;
-for(var i=0;i<px.length;i+=4){var r=px[i],g=px[i+1],b=px[i+2];
-var mn=Math.min(r,g,b);
-if(mn>235){px[i+3]=0;}
-else if(mn>200){px[i+3]=Math.round(px[i+3]*(235-mn)/35);}}
-x.putImageData(d,0,0);}catch(e){}
-res(c.toDataURL("image/png"));};img.onerror=rej;img.src=URL.createObjectURL(file);});}
+try{var W=c.width,H=c.height,d=x.getImageData(0,0,W,H),px=d.data;
+var border=[];for(var bx=0;bx<W;bx++){border.push(bx);border.push((H-1)*W+bx);}for(var by=0;by<H;by++){border.push(by*W);border.push(by*W+W-1);}
+var transparan=0,hitung={},bgKunci=null,bgJumlah=0;
+border.forEach(function(i){if(px[i*4+3]<10){transparan++;return;}var k=(px[i*4]>>4)+","+(px[i*4+1]>>4)+","+(px[i*4+2]>>4);hitung[k]=(hitung[k]||0)+1;if(hitung[k]>bgJumlah){bgJumlah=hitung[k];bgKunci=k;}});
+if(bgKunci&&transparan<border.length*0.6){var bp=bgKunci.split(",").map(function(v){return (+v)*16+8;});
+var jarak=function(i){var dr=px[i*4]-bp[0],dg=px[i*4+1]-bp[1],db=px[i*4+2]-bp[2];return Math.sqrt(dr*dr+dg*dg+db*db);};
+/* logo putih di background terang: beda warnanya tipis, pakai jarak warna jadi transparansi supaya logo tetap muncul putih */
+var terang=0;for(var ti=0;ti<W*H;ti++){if(px[ti*4]>200&&px[ti*4+1]>200&&px[ti*4+2]>200)terang++;}
+if(bp[0]>200&&bp[1]>200&&bp[2]>200&&terang>W*H*0.85){
+for(var li=0;li<W*H;li++){var jd2=jarak(li);px[li*4]=255;px[li*4+1]=255;px[li*4+2]=255;px[li*4+3]=Math.min(px[li*4+3],Math.max(0,Math.min(255,Math.round((jd2-2)*22))));}
+x.putImageData(d,0,0);
+}else{
+var kunjung=new Uint8Array(W*H),tumpuk=[];
+border.forEach(function(i){if(!kunjung[i]&&px[i*4+3]>=10&&jarak(i)<48){kunjung[i]=1;tumpuk.push(i);}});
+while(tumpuk.length){var i=tumpuk.pop(),cx=i%W,cy=(i/W)|0;
+[[cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]].forEach(function(t){if(t[0]>=0&&t[0]<W&&t[1]>=0&&t[1]<H){var j=t[1]*W+t[0];if(!kunjung[j]&&px[j*4+3]>=10&&jarak(j)<48){kunjung[j]=1;tumpuk.push(j);}}});}
+for(var i2=0;i2<W*H;i2++){if(kunjung[i2]){px[i2*4+3]=0;continue;}
+var ex=i2%W,ey=(i2/W)|0,dekatBg=(ex+1<W&&kunjung[i2+1])||(ex>0&&kunjung[i2-1])||(ey+1<H&&kunjung[i2+W])||(ey>0&&kunjung[i2-W]);
+if(dekatBg){var jd=jarak(i2);if(jd<96)px[i2*4+3]=Math.round(px[i2*4+3]*Math.max(0,(jd-48)/48));}}
+x.putImageData(d,0,0);}}
+// potong margin transparan supaya logo tampil penuh, bukan kecil karena padding
+var d2=x.getImageData(0,0,c.width,c.height).data,minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+for(var yy=0;yy<c.height;yy++)for(var xx=0;xx<c.width;xx++){if(d2[(yy*c.width+xx)*4+3]>8){if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;}}
+if(maxX>=0&&(minX>6||minY>6||maxX<c.width-7||maxY<c.height-7)){minX=Math.max(0,minX-6);minY=Math.max(0,minY-6);maxX=Math.min(c.width-1,maxX+6);maxY=Math.min(c.height-1,maxY+6);
+var c2=document.createElement("canvas");c2.width=maxX-minX+1;c2.height=maxY-minY+1;
+c2.getContext("2d").drawImage(c,minX,minY,c2.width,c2.height,0,0,c2.width,c2.height);return c2.toDataURL("image/png");}
+}catch(e){}
+return c.toDataURL("image/png");}
+function featPng(file){return new Promise(function(res,rej){var img=new Image();img.onload=function(){res(featOlah(img));};img.onerror=rej;img.src=URL.createObjectURL(file);});}
+function featPngData(dataUrl){return new Promise(function(res,rej){var img=new Image();img.onload=function(){res(featOlah(img));};img.onerror=rej;img.src=dataUrl;});}
 document.getElementById("featBtn").onclick=async function(){
 var files=[...document.getElementById("featFiles").files];
 var msg=document.getElementById("featMsg");
 if(!files.length){msg.textContent="Pilih gambar logo dulu.";return;}
 msg.textContent="Mengupload "+files.length+" logo…";
 try{for(var f of files){var img=await featPng(f);
-await db().ref("rizzadultSite/featured").push({img:img,link:document.getElementById("featLink").value.trim(),createdAt:Date.now()});}
+await db().ref("rizzadultSite/featured").push({img:img,link:document.getElementById("featLink").value.trim(),createdAt:Date.now(),png2:1});}
 document.getElementById("featFiles").value="";msg.textContent="Logo Featured On terupload ✓";}
 catch(e){msg.textContent="Gagal upload: "+e.message;}
 };
+var featProses={};
 db().ref("rizzadultSite/featured").on("value",function(snap){
 var v=snap.val()||{};var items=Object.entries(v).sort(function(a,b){return (a[1].createdAt||0)-(b[1].createdAt||0);});
+items.forEach(function(e){if(e[1].img&&!e[1].png2&&!featProses[e[0]]){featProses[e[0]]=1;
+featPngData(e[1].img).then(function(baru){return db().ref("rizzadultSite/featured/"+e[0]).update({img:baru,png2:1});}).catch(function(){});}});
 document.getElementById("featList").innerHTML=items.length?items.map(function(e){
 return '<div style="position:relative;background:rgba(255,255,255,.08);padding:8px"><img src="'+e[1].img+'" style="height:36px;max-width:160px;object-fit:contain;display:block"><button class="btn ghost" data-featdel="'+e[0]+'" style="position:absolute;top:2px;right:2px;padding:2px 8px;font-size:.75rem">Hapus</button></div>';}).join(""):'<span style="color:#f9a8d4;font-size:.88rem">Belum ada logo Featured On.</span>';
 document.querySelectorAll("[data-featdel]").forEach(function(b){b.onclick=async function(){if(confirm("Hapus logo ini?"))await db().ref("rizzadultSite/featured/"+b.dataset.featdel).remove();};});
