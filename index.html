@@ -227,6 +227,7 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
 
   <section id="allArtists" hidden>
     <h2 style="margin:16px 0 4px">⭐ Semua Artis</h2>
+    <div id="azBar" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px"></div>
     <div class="artist-grid" id="artistGrid"></div>
   </section>
   <section id="artistPage" hidden>
@@ -349,7 +350,14 @@ function hideHome(){["heroBox","heroDots","artis","artisChips","terbaru","popule
 function openAllArtists(noRoute){currentView="artis";currentArtist=null;if(!noRoute)setRoute("/artis");
   hideHome();document.getElementById("artistPage").hidden=true;
   const sec=document.getElementById("allArtists");sec.hidden=false;
-  document.getElementById("artistGrid").innerHTML=artistNames().map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Belum ada artis.</p>';
+  const semua=artistNames();
+  const hurufAda=new Set(semua.map(n=>n.trim().charAt(0).toUpperCase()));
+  let azPilih=window._azPilih||"Semua";
+  const azBtn=(label,aktif,mati)=>'<button type="button" data-az="'+label+'" '+(mati?"disabled":"")+' style="min-width:38px;padding:8px 10px;border-radius:999px;border:1px solid rgba(220,38,38,.5);cursor:'+(mati?"default":"pointer")+';font-weight:800;background:'+(aktif?"#dc2626":"rgba(220,38,38,.12)")+';color:'+(aktif?"#fff":mati?"rgba(255,255,255,.3)":"#fff")+'">'+label+'</button>';
+  document.getElementById("azBar").innerHTML=azBtn("Semua",azPilih==="Semua",false)+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(h=>azBtn(h,azPilih===h,!hurufAda.has(h))).join("");
+  document.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{window._azPilih=b.dataset.az;openAllArtists(true);});
+  const tampil=azPilih==="Semua"?semua:semua.filter(n=>n.trim().charAt(0).toUpperCase()===azPilih);
+  document.getElementById("artistGrid").innerHTML=tampil.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Tidak ada artis berawalan '+esc(azPilih)+'.</p>';
   document.querySelectorAll(".artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
   window.scrollTo({top:0,behavior:"smooth"});
 }
