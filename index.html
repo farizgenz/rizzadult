@@ -272,9 +272,11 @@ html,body{overflow-x:clip}
   </div>
   <section id="populer"><h2>❤️ Paling Populer</h2><div class="grid" id="gridPop"></div></section>
   <section id="homeArtists">
-    <h2 style="margin:26px 0 4px;font-size:1.15rem">⭐ Semua Artis</h2>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 4px">
+      <h2 style="margin:0;font-size:1.15rem">⭐ Semua Artis</h2>
+      <button class="btn" id="lihatSemuaArtis" type="button" style="border-radius:0;padding:9px 18px;font-size:.9rem">Lihat Semua Artis</button>
+    </div>
     <div class="home-artist-grid" id="homeArtistGrid"></div>
-    <div style="text-align:center;margin:14px 0 4px"><button class="btn" id="lihatSemuaArtis" type="button">Lihat Semua Artis</button></div>
   </section>
   <h2 id="kategoriTitle" style="margin:26px 0 4px;font-size:1.15rem">🎬 Kategori</h2>
   <div class="chips" id="kategori" style="margin-top:8px"></div>
