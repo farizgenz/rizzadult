@@ -639,7 +639,7 @@ firebase.database().ref("rizzadultSite/ads").on("value",function(snap){
 var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).filter(function(x){return x.img;});
 total=items.length;box.style.display=total?"block":"none";
 document.getElementById("adSlides").innerHTML=items.map(function(x){
-var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:728/90;object-fit:cover;display:block">';
+var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:1920/600;object-fit:cover;display:block">';
 return '<div style="flex:0 0 100%">'+(x.link?'<a href="'+x.link+'" target="_blank" rel="noopener">'+img+'</a>':img)+'</div>';}).join("");
 document.getElementById("adDots").innerHTML=items.map(function(){return '<span style="width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55)"></span>';}).join("");
 var desktop=window.innerWidth>760;

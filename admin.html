@@ -388,7 +388,7 @@ setInterval(scan,1500);
 
     <div class="card">
       <h2>📣 Jumbotron Iklan</h2>
-      <p style="color:#f9a8d4;margin:0 0 12px;font-size:.92rem">Upload gambar iklan banner panjang (ukuran mengikuti gambar contoh, rasio sekitar 728×90). Tampil di beranda di bawah Recommended For You, bergantian tiap 5 detik. Bisa upload banyak sekaligus.</p>
+      <p style="color:#f9a8d4;margin:0 0 12px;font-size:.92rem">Upload gambar iklan banner panjang (ukuran mengikuti gambar contoh, rasio 1920×600). Tampil di beranda di bawah Recommended For You, bergantian tiap 5 detik. Bisa upload banyak sekaligus.</p>
       <label>Link tujuan iklan (opsional, untuk upload berikutnya)</label>
       <input id="adLink" placeholder="https://…">
       <input id="adFiles" type="file" accept="image/*" multiple style="margin-top:10px">
@@ -413,7 +413,7 @@ catch(e){msg.textContent="Gagal upload: "+e.message;}
 db().ref("rizzadultSite/ads").on("value",function(snap){
 var v=snap.val()||{};var items=Object.entries(v).sort(function(a,b){return (a[1].createdAt||0)-(b[1].createdAt||0);});
 document.getElementById("adList").innerHTML=items.length?items.map(function(e){
-return '<div style="position:relative"><img src="'+e[1].img+'" style="width:220px;aspect-ratio:728/90;object-fit:cover;border-radius:10px;display:block"><button class="btn ghost" data-addel="'+e[0]+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>';}).join(""):'<span style="color:#f9a8d4;font-size:.88rem">Belum ada iklan.</span>';
+return '<div style="position:relative"><img src="'+e[1].img+'" style="width:220px;aspect-ratio:1920/600;object-fit:cover;border-radius:10px;display:block"><button class="btn ghost" data-addel="'+e[0]+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>';}).join(""):'<span style="color:#f9a8d4;font-size:.88rem">Belum ada iklan.</span>';
 document.querySelectorAll("[data-addel]").forEach(function(b){b.onclick=async function(){if(confirm("Hapus iklan ini?"))await db().ref("rizzadultSite/ads/"+b.dataset.addel).remove();};});
 });
 })();
