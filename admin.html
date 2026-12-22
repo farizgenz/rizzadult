@@ -161,6 +161,13 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
       <div class="msg" id="artistMsg"></div>
     </div>
     <div class="card">
+      <h2>🎭 Daftar Artis</h2>
+      <p style="color:#f9a8d4;font-size:.9rem">Semua artis yang sudah diinput. ✏️ Edit untuk ganti nama (filmnya ikut berubah) atau ubah foto/jumbotronnya, 🗑️ Hapus untuk menghapus profil artisnya (filmnya tetap ada).</p>
+      <input id="artistSearch" placeholder="🔍 Cari nama artis…" autocomplete="off" style="margin-bottom:12px">
+      <div id="artistList">Memuat…</div>
+      <div class="msg" id="artistListMsg"></div>
+    </div>
+    <div class="card">
       <h2>📋 Daftar Film</h2>
       <div id="filmList">Memuat…</div>
     </div>
@@ -349,7 +356,7 @@ function refreshArtistAdmin(){
   const cur=$("artistSelect").value;
   $("artistSelect").innerHTML=names.length?names.map(n=>'<option>'+n.replace(/</g,"&lt;")+'</option>').join(""):'<option value="">(belum ada artis)</option>';
   if(names.includes(cur))$("artistSelect").value=cur;
-  showArtistAdmin();
+  showArtistAdmin();renderArtistList();
 }
 function showArtistAdmin(){
   const name=currentArtistName();const pr=ARTIST_PROFILES[slugify(name)]||{};
@@ -375,6 +382,47 @@ $("artistJumboBtn").onclick=async()=>{
     $("artistMsg").textContent=files.length+" gambar jumbotron artis "+name+" terupload ✓";
   }catch(e){$("artistMsg").textContent="Gagal: "+e.message;}
 };
+function renderArtistList(){
+  const box=$("artistList");if(!box)return;
+  const q=($("artistSearch").value||"").toLowerCase();
+  const names=allArtistNames().filter(n=>!q||n.toLowerCase().includes(q));
+  if(!names.length){box.innerHTML='<span style="color:#f9a8d4;font-size:.9rem">Tidak ada artis yang cocok.</span>';return;}
+  box.innerHTML=names.map(n=>{
+    const pr=ARTIST_PROFILES[slugify(n)]||{};
+    const esc=n.replace(/</g,"&lt;").replace(/"/g,"&quot;");
+    return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(220,38,38,.25)">'
+      +(pr.photo?'<img src="'+pr.photo+'" style="width:44px;height:58px;object-fit:cover;border-radius:8px;flex:none">':'<div style="width:44px;height:58px;border-radius:8px;background:rgba(220,38,38,.2);display:flex;align-items:center;justify-content:center;flex:none">🎤</div>')
+      +'<div style="flex:1;min-width:0;font-weight:700">'+esc+'</div>'
+      +'<button class="btn ghost" data-aedit="'+esc+'" style="padding:6px 12px">✏️ Edit</button>'
+      +'<button class="btn ghost" data-adel="'+esc+'" style="padding:6px 12px">🗑️ Hapus</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-aedit]").forEach(b=>b.onclick=async()=>{
+    const old=b.dataset.aedit;
+    const baru=prompt("Nama artis (kosongkan / sama = hanya ubah foto & jumbotron di kartu Halaman Artis di atas):",old);
+    if(baru===null)return;
+    const nama=baru.trim();
+    if(nama&&nama!==old){
+      try{
+        const pr=ARTIST_PROFILES[slugify(old)];
+        if(pr){const copy=Object.assign({},pr,{name:nama});await db.ref("rizzadultSite/artists/"+slugify(nama)).set(copy);await db.ref("rizzadultSite/artists/"+slugify(old)).remove();}
+        const snap=await db.ref("rizzadultSite/films").once("value");const films=snap.val()||{};
+        for(const id of Object.keys(films)){if(films[id].artist===old)await db.ref("rizzadultSite/films/"+id+"/artist").set(nama);}
+        $("artistListMsg").textContent="Nama artis "+old+" diganti jadi "+nama+" ✓";
+        $("artistSelect").value=nama;
+      }catch(e){$("artistListMsg").textContent="Gagal: "+e.message;}
+    }else{
+      $("artistNew").value="";$("artistSelect").value=old;showArtistAdmin();
+      document.querySelectorAll(".card h2").forEach(h=>{if(h.textContent.includes("Halaman Artis"))h.scrollIntoView({behavior:"smooth"});});
+    }
+  });
+  box.querySelectorAll("[data-adel]").forEach(b=>b.onclick=async()=>{
+    const n=b.dataset.adel;
+    if(!confirm("Hapus profil artis "+n+"? Foto & jumbotronnya ikut terhapus. Filmnya tetap ada."))return;
+    try{await db.ref("rizzadultSite/artists/"+slugify(n)).remove();$("artistListMsg").textContent="Profil artis "+n+" terhapus ✓";}
+    catch(e){$("artistListMsg").textContent="Gagal: "+e.message;}
+  });
+}
+$("artistSearch").oninput=renderArtistList;
 function loadArtistsAdmin(){
   db.ref("rizzadultSite/artists").on("value",snap=>{ARTIST_PROFILES=snap.val()||{};refreshArtistAdmin();});
   db.ref("rizzadultSite/films").on("value",snap=>{const v=snap.val()||{};FILM_ARTISTS=[...new Set(Object.values(v).map(f=>f.artist).filter(Boolean))];refreshArtistAdmin();});
