@@ -86,12 +86,18 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
     </div>
     <div class="card">
       <h2>🔞 Cover Gerbang 18+</h2>
-      <p style="color:#f9a8d4;margin:0 0 12px;font-size:.92rem">Upload foto/gambar cover background untuk halaman konfirmasi usia (sebelum masuk website). Foto potret/tegak paling bagus. Upload baru menggantikan yang lama.</p>
-      <input id="ageCoverFile" type="file" accept="image/*">
+      <p style="color:#f9a8d4;margin:0 0 12px;font-size:.92rem">Upload foto/gambar cover background untuk halaman konfirmasi usia (sebelum masuk website). Foto potret/tegak paling bagus. Bisa lebih dari satu gambar — tampil bergantian otomatis, waktunya diatur di bawah.</p>
+      <input id="ageCoverFile" type="file" accept="image/*" multiple>
       <button class="btn" id="ageCoverBtn">⬆️ Upload Cover</button>
       <button class="btn ghost" id="ageCoverDel">Hapus Cover</button>
       <div class="msg" id="ageCoverMsg"></div>
-      <div id="ageCoverPrev" style="margin-top:12px"></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px">
+        <label style="margin:0">Ganti gambar tiap (detik)</label>
+        <input id="ageSecs" type="number" min="1" max="60" value="3" style="width:110px">
+        <button class="btn" id="ageSecsBtn">💾 Simpan Waktu</button>
+      </div>
+      <div class="msg" id="ageSecsMsg"></div>
+      <div id="ageCoverPrev" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"></div>
     </div>
     <div class="card">
       <h2>🌆 Jumbotron</h2>
@@ -216,17 +222,24 @@ $("jumboBtn").onclick=async()=>{
 };
 
 $("ageCoverBtn").onclick=async()=>{
-  const f=$("ageCoverFile").files[0];if(!f){$("ageCoverMsg").textContent="Pilih foto/gambar dulu.";return;}
-  $("ageCoverMsg").textContent="Mengupload cover…";
-  try{const img=await compress(f,2048);await db.ref("rizzadultSite/ageCover").set({img:img,createdAt:Date.now()});
-  $("ageCoverFile").value="";$("ageCoverMsg").textContent="Cover gerbang 18+ terupload ✓";}
+  const files=[...$("ageCoverFile").files];if(!files.length){$("ageCoverMsg").textContent="Pilih foto/gambar dulu.";return;}
+  $("ageCoverMsg").textContent="Mengupload "+files.length+" cover…";
+  try{for(const f of files){const img=await compress(f,2048);await db.ref("rizzadultSite/ageCovers").push({img:img,createdAt:Date.now()});}
+  $("ageCoverFile").value="";$("ageCoverMsg").textContent=files.length+" cover gerbang 18+ terupload ✓";}
   catch(e){$("ageCoverMsg").textContent="Gagal upload: "+e.message;}
 };
-$("ageCoverDel").onclick=async()=>{if(confirm("Hapus cover gerbang 18+?")){await db.ref("rizzadultSite/ageCover").remove();$("ageCoverMsg").textContent="Cover dihapus.";}};
+$("ageCoverDel").onclick=async()=>{if(confirm("Hapus semua cover gerbang 18+?")){await db.ref("rizzadultSite/ageCovers").remove();await db.ref("rizzadultSite/ageCover").remove();$("ageCoverMsg").textContent="Semua cover dihapus.";}};
+$("ageSecsBtn").onclick=async()=>{
+  const v=Math.max(1,Math.min(60,Number($("ageSecs").value)||3));
+  try{await db.ref("rizzadultSite/ageSecs").set(v);$("ageSecsMsg").textContent="Waktu ganti cover disimpan: "+v+" detik per gambar ✓";}
+  catch(e){$("ageSecsMsg").textContent="Gagal menyimpan: "+e.message;}
+};
 function loadAgeCover(){
-  db.ref("rizzadultSite/ageCover").on("value",snap=>{
-    const v=snap.val();
-    $("ageCoverPrev").innerHTML=v&&v.img?'<img src="'+v.img+'" style="width:180px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block">':'<span style="color:#f9a8d4;font-size:.9rem">Belum ada cover — gerbang 18+ tampil polos hitam-merah.</span>';
+  db.ref("rizzadultSite/ageSecs").on("value",snap=>{const v=Number(snap.val());if(v>=1&&v<=60)$("ageSecs").value=v;});
+  db.ref("rizzadultSite/ageCovers").on("value",snap=>{
+    const v=snap.val()||{};const items=Object.entries(v).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+    $("ageCoverPrev").innerHTML=items.length?items.map(([id,x])=>'<div style="position:relative"><img src="'+x.img+'" style="width:130px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block"><button class="btn ghost" data-agedel="'+id+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>').join(""):'<span style="color:#f9a8d4;font-size:.9rem">Belum ada cover baru — gerbang 18+ memakai cover lama / tampil polos hitam-merah.</span>';
+    document.querySelectorAll("[data-agedel]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus cover ini?"))await db.ref("rizzadultSite/ageCovers/"+b.dataset.agedel).remove();});
   });
 }
 
