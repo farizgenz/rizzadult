@@ -357,7 +357,7 @@ function openAllArtists(noRoute){currentView="artis";currentArtist=null;if(!noRo
   document.getElementById("azBar").innerHTML=azBtn("Semua",azPilih==="Semua",false)+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(h=>azBtn(h,azPilih===h,!hurufAda.has(h))).join("");
   document.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{window._azPilih=b.dataset.az;openAllArtists(true);});
   const tampil=azPilih==="Semua"?semua:semua.filter(n=>n.trim().charAt(0).toUpperCase()===azPilih);
-  document.getElementById("artistGrid").innerHTML=tampil.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Tidak ada artis berawalan '+esc(azPilih)+'.</p>';
+  document.getElementById("artistGrid").innerHTML=tampil.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b></div>';}).join("")||'<p>Tidak ada artis berawalan '+esc(azPilih)+'.</p>';
   document.querySelectorAll(".artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
   window.scrollTo({top:0,behavior:"smooth"});
 }
