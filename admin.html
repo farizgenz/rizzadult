@@ -164,12 +164,12 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
       <h2>🎭 Daftar Artis</h2>
       <p style="color:#f9a8d4;font-size:.9rem">Semua artis yang sudah diinput. ✏️ Edit untuk ganti nama (filmnya ikut berubah) atau ubah foto/jumbotronnya, 🗑️ Hapus untuk menghapus profil artisnya (filmnya tetap ada).</p>
       <input id="artistSearch" placeholder="🔍 Cari nama artis…" autocomplete="off" style="margin-bottom:12px">
-      <div id="artistList">Memuat…</div>
+      <div id="artistList" style="max-height:390px;overflow-y:auto;padding-right:6px">Memuat…</div>
       <div class="msg" id="artistListMsg"></div>
     </div>
     <div class="card">
       <h2>📋 Daftar Film</h2>
-      <div id="filmList">Memuat…</div>
+      <div id="filmList" style="max-height:430px;overflow-y:auto;padding-right:6px">Memuat…</div>
     </div>
     <div style="text-align:center;margin-bottom:30px">
       <a class="btn ghost" href="index.html" style="text-decoration:none">Lihat Website</a>
