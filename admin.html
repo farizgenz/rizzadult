@@ -43,7 +43,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
 .card input,.card select,input,select{background:rgba(0,0,0,.7)!important;border-color:rgba(220,38,38,.45)!important;color:#fff7ed!important}
 
 .suggest-wrap{position:relative}
-.suggest-box{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#1c0508;border:1px solid rgba(220,38,38,.6);border-radius:12px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.suggest-box{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:#1c0508;border:1px solid rgba(220,38,38,.6);border-radius:12px;overflow-y:auto;max-height:320px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:0 14px 34px rgba(0,0,0,.55)}
 .suggest-box button{display:block;width:100%;text-align:left;background:none;border:none;color:#fff;padding:11px 14px;cursor:pointer;font:inherit}
 .suggest-box button:hover{background:rgba(220,38,38,.25)}
 </style></head>
@@ -330,7 +330,7 @@ function attachSuggest(inputId,boxId){
   const inp=$(inputId),box=$(boxId);if(!inp||!box)return;
   const show=()=>{
     const q=inp.value.trim().toLowerCase();
-    const list=allArtistNames().filter(n=>!q||n.toLowerCase().includes(q)).slice(0,8);
+    const list=allArtistNames().filter(n=>!q||n.toLowerCase().includes(q));
     if(!list.length){box.hidden=true;return;}
     box.innerHTML=list.map(n=>'<button type="button">'+n.replace(/</g,"&lt;")+'</button>').join("");
     box.hidden=false;
