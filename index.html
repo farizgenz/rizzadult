@@ -396,7 +396,7 @@ function paintHomeArtists(){
     homeArtistOrder=[...names];
     for(let i=homeArtistOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[homeArtistOrder[i],homeArtistOrder[j]]=[homeArtistOrder[j],homeArtistOrder[i]];}
   }
-  document.getElementById("homeArtistGrid").innerHTML=homeArtistOrder.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Belum ada artis.</p>';
+  document.getElementById("homeArtistGrid").innerHTML=homeArtistOrder.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b></div>';}).join("")||'<p>Belum ada artis.</p>';
   document.querySelectorAll("#homeArtistGrid .artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
   const btn=document.getElementById("lihatSemuaArtis");
   btn.style.display=names.length>6?"":"none";
