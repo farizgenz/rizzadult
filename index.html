@@ -164,6 +164,9 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
 section[id],h2[id]{scroll-margin-top:96px}
 @media(max-width:760px){section[id],h2[id]{scroll-margin-top:84px}}
 @media(min-width:761px){.grid{grid-template-columns:repeat(4,1fr)!important}.grid .card:nth-child(n+9){display:none}}
+@media(min-width:761px){
+.hero,#adJumbo,.artist-jumbo{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);border-radius:0}
+}
 </style><style id="homeArtistsCss">
 .home-artist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:14px 0 8px}
 .home-artist-grid .artist-card:nth-child(n+13){display:none}
@@ -497,7 +500,12 @@ try{
   firebase.database().ref("rizzadultSite/categories").on("value",snap=>{const v=snap.val();if(v){const names=Object.values(v).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.name).filter(Boolean);CATS=["Semua",...names];paintCats();render();}});
   firebase.database().ref("rizzadultSite/artists").on("value",snap=>{ARTIST_PROFILES=snap.val()||{};render();if(currentView==="artist"&&currentArtist)openArtist(currentArtist,true);else if(currentView==="artis")openAllArtists(true);if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}});
   firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));render();paintHero();if(currentView==="artist"&&currentArtist)openArtist(currentArtist,true);else if(currentView==="artis")openAllArtists(true);if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}}});
-  firebase.database().ref("rizzadultSite/ageCover").on("value",snap=>{const v=snap.val();const im=document.getElementById("ageCoverImg");if(v&&v.img){im.src=v.img;im.style.display="block";const bd=document.getElementById("ageBackdrop");bd.src=v.img;bd.style.display="block";}});
+  let ageImgs=[],ageIdx=0,ageTimer=null,ageSecs=3;
+function paintAge(){if(!ageImgs.length)return;const im=document.getElementById("ageCoverImg"),bd=document.getElementById("ageBackdrop");im.src=ageImgs[ageIdx%ageImgs.length];im.style.display="block";bd.src=im.src;bd.style.display="block";}
+function startAge(){clearInterval(ageTimer);paintAge();if(ageImgs.length>1)ageTimer=setInterval(()=>{ageIdx++;paintAge();},ageSecs*1000);}
+firebase.database().ref("rizzadultSite/ageCover").on("value",snap=>{const v=snap.val();if(v&&v.img&&!ageImgs.length){ageImgs=[v.img];startAge();}});
+firebase.database().ref("rizzadultSite/ageCovers").on("value",snap=>{const v=snap.val()||{};const items=Object.values(v).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.img).filter(Boolean);if(items.length){ageImgs=items;ageIdx=0;startAge();}});
+firebase.database().ref("rizzadultSite/ageSecs").on("value",snap=>{const v=Number(snap.val());if(v>=1&&v<=60){ageSecs=v;startAge();}});
   firebase.database().ref("rizzadultSite/jumboSecs").on("value",snap=>{const v=Number(snap.val());if(v>0){heroSecs=v;heroAuto();}});
   firebase.database().ref("rizzadultSite/jumboSlides").on("value",snap=>{const v=snap.val();manualSlides=v?Object.values(v).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.img).filter(Boolean):[];paintHero();});
 }catch(e){}
