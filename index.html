@@ -167,10 +167,10 @@ section[id],h2[id]{scroll-margin-top:96px}
 #adJumbo{position:relative;margin:22px 0;border-radius:18px;overflow:hidden;display:none}
 @media(min-width:761px){
 html,body{overflow-x:clip}
-.hero,#adJumbo,.artist-jumbo{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);border-radius:0}
+.hero,#adJumbo,#adJumbo2,.artist-jumbo{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);border-radius:0}
 .hero{margin-top:0!important}
 }
-.card,.thumb,.thumb img,.artist-card,.artist-card img,.artist-ava,.artist-jumbo,.artist-head img,#adJumbo{border-radius:0!important;border:0!important}
+.card,.thumb,.thumb img,.artist-card,.artist-card img,.artist-ava,.artist-jumbo,.artist-head img,#adJumbo,#adJumbo2{border-radius:0!important;border:0!important}
 .age-cover img.cover{transition:opacity .7s ease,transform .7s ease,filter .7s ease}
 @keyframes ageZoomIn{from{transform:scale(1.15);opacity:.3}to{transform:scale(1);opacity:1}}
 @keyframes ageSlideL{from{transform:translateX(60px);opacity:.3}to{transform:translateX(0);opacity:1}}
@@ -182,9 +182,9 @@ html,body{overflow-x:clip}
 @keyframes ageKen{from{transform:scale(1)}to{transform:scale(1.12)}}
 </style><style id="homeArtistsCss">
 .home-artist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:14px 0 8px}
-.home-artist-grid .artist-card:nth-child(n+13){display:none}
+.home-artist-grid .artist-card:nth-child(n+9){display:none}
 @media(max-width:760px){.home-artist-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-.home-artist-grid .artist-card:nth-child(n+7){display:none}}
+.home-artist-grid .artist-card:nth-child(n+9){display:none}}
 </style>
 <style id="ageSlideCss">
 #ageGate{transition:transform .8s cubic-bezier(.22,1,.36,1),opacity .8s ease;will-change:transform}
@@ -278,8 +278,13 @@ html,body{overflow-x:clip}
     </div>
     <div class="home-artist-grid" id="homeArtistGrid"></div>
   </section>
-  <h2 id="kategoriTitle" style="margin:26px 0 4px;font-size:1.15rem">🎬 Kategori</h2>
-  <div class="chips" id="kategori" style="margin-top:8px"></div>
+  <div id="adJumbo2" style="position:relative;margin:22px 0;overflow:hidden;display:none">
+    <div id="adSlides2" style="display:flex;transition:transform .6s ease"></div>
+    <button id="adPrev2" type="button" aria-label="Iklan sebelumnya" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(220,38,38,.9);color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer">‹</button>
+    <button id="adNext2" type="button" aria-label="Iklan berikutnya" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(220,38,38,.9);color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer">›</button>
+    <div id="adDots2" style="position:absolute;left:0;right:0;bottom:10px;display:flex;gap:6px;justify-content:center;z-index:5"></div>
+  </div>
+  <div class="chips" id="kategori" style="display:none"></div>
 </main>
 <footer>RIZZADULT - Tempatnya Mamahku Yang Hot · khusus 18+</footer>
 <div class="player" id="player"><div class="player-box">
@@ -313,8 +318,9 @@ document.getElementById("searchInput").addEventListener("input",e=>{query=e.targ
 function esc(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
 function card(f){
   const thumb=f.poster?'<img src="'+f.poster+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'';
+  const prev=(f.video&&(/^(data:video\/)/i.test(f.video)||/\.(mp4|webm|mov)(\?|$)/i.test(f.video)))?'<video class="hoverPlay" src="'+esc(f.video)+'" muted loop playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none"></video>':'';
   return '<article class="card" data-title="'+esc(f.t)+'" data-meta="'+esc(f.c)+' · '+esc(f.d)+' · '+esc(f.v||"0")+' ditonton" data-video="'+esc(f.video||"")+'">'
-  +'<div class="thumb" style="background:'+(f.g||"linear-gradient(135deg,#9f1239,#f43f5e)")+'">'+thumb+'<div class="play" style="position:relative">▶</div><span class="dur">'+esc(f.d)+'</span></div>'
+  +'<div class="thumb" style="background:'+(f.g||"linear-gradient(135deg,#9f1239,#f43f5e)")+'">'+thumb+prev+'<div class="play" style="position:relative">▶</div><span class="dur">'+esc(f.d)+'</span></div>'
   +'<div class="meta"><h3>'+esc(f.t)+'</h3><p>'+(f.artist?esc(f.artist)+' · ':'')+esc(f.c)+' · '+esc(f.v||"0")+' ditonton</p></div></article>';
 }
 
@@ -378,8 +384,8 @@ if(pendingRoute&&pendingRoute.includes("/artis")){
     if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}
   });
 }
-function showHome(noRoute){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","artisSlideWrap","terbaru","recommended","populer","homeArtists","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});const adBox=document.getElementById("adJumbo");if(adBox)adBox.style.display=document.getElementById("adSlides").children.length?"block":"none";clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
-function hideHome(){["heroBox","heroDots","artis","artisChips","artisSlideWrap","terbaru","recommended","adJumbo","populer","homeArtists","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
+function showHome(noRoute){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","artisSlideWrap","terbaru","recommended","populer","homeArtists"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});const adBox=document.getElementById("adJumbo");if(adBox)adBox.style.display=document.getElementById("adSlides").children.length?"block":"none";clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
+function hideHome(){["heroBox","heroDots","artis","artisChips","artisSlideWrap","terbaru","recommended","adJumbo","populer","homeArtists"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
 function openAllArtists(noRoute,noScroll){currentView="artis";currentArtist=null;if(!noRoute)setRoute("/artis");
   hideHome();document.getElementById("artistPage").hidden=true;
   const sec=document.getElementById("allArtists");sec.hidden=false;
@@ -419,7 +425,7 @@ function goSection(id){showHome();setTimeout(()=>{const el=document.getElementBy
 document.querySelectorAll('a[href="#"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showHome();}));
 document.querySelectorAll('a[href="#terbaru"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goSection("terbaru");}));
 document.querySelectorAll('a[href="#populer"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goSection("populer");}));
-document.querySelectorAll('a[href="#kategori"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goSection("kategoriTitle");}));
+document.querySelectorAll('a[href="#kategori"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goSection("terbaru");}));
 function bindCards(){document.querySelectorAll(".card").forEach(el=>el.onclick=()=>{openPlayer(el);});}
 function openPlayer(el){document.getElementById("playerTitle").textContent=el.dataset.title;document.getElementById("playerMeta").textContent=el.dataset.meta;const vid=el.dataset.video,scr=document.getElementById("playerScreen");if(vid&&(/^(data:video\/)/i.test(vid)||/\.(mp4|webm|mov)(\?|$)/i.test(vid))){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}else if(vid){scr.innerHTML='<iframe src="'+vid+'" allowfullscreen style="width:100%;height:100%;border:0;border-radius:18px;background:#000"></iframe>';scr.style.padding="0";}else{scr.innerHTML='<div style="font-size:3rem">▶</div><div>Pemutar film — konten video akan tampil di sini setelah diupload admin.</div>';scr.style.padding="20px";}document.getElementById("player").style.display="flex";}
 
@@ -682,4 +688,45 @@ document.getElementById("adDots").style.display=desktop?"flex":"none";
 });
 })();
 </script>
-</body></html>
+
+<script>
+(function(){
+function pasangIklan(boxId,slidesId,prevId,nextId,dotsId,path){
+var idx=0,timer=null,total=0,box=document.getElementById(boxId);
+if(!box)return;
+function go(i){if(!total)return;idx=(i+total)%total;
+document.getElementById(slidesId).style.transform="translateX(-"+(idx*100)+"%)";
+document.querySelectorAll("#"+dotsId+" span").forEach(function(d,j){d.style.background=j===idx?"#dc2626":"rgba(255,255,255,.55)";});}
+document.getElementById(prevId).onclick=function(){go(idx-1);};
+document.getElementById(nextId).onclick=function(){go(idx+1);};
+var sx=null;
+box.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;},{passive:true});
+box.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(idx+(dx<0?1:-1));sx=null;},{passive:true});
+firebase.database().ref(path).on("value",function(snap){
+var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).filter(function(x){return x.img;});
+total=items.length;box.style.display=total?"block":"none";
+document.getElementById(slidesId).innerHTML=items.map(function(x){
+var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:1920/600;object-fit:cover;display:block">';
+return '<div style="flex:0 0 100%">'+(x.link?'<a href="'+x.link+'" target="_blank" rel="noopener">'+img+'</a>':img)+'</div>';}).join("");
+document.getElementById(dotsId).innerHTML=items.map(function(){return '<span style="width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55)"></span>';}).join("");
+var desktop=window.innerWidth>760;
+document.getElementById(prevId).style.display=document.getElementById(nextId).style.display=(desktop&&total>1)?"block":"none";
+document.getElementById(dotsId).style.display=desktop?"flex":"none";
+clearInterval(timer);go(0);
+if(total>1)timer=setInterval(function(){go(idx+1);},5000);
+});
+}
+pasangIklan("adJumbo2","adSlides2","adPrev2","adNext2","adDots2","rizzadultSite/ads2");
+function mainkan(card){var v=card.querySelector(".hoverPlay");if(!v)return;v.style.opacity="1";var p=v.play();if(p)p.catch(function(){});}
+function berhenti(card){var v=card.querySelector(".hoverPlay");if(!v)return;v.pause();v.style.opacity="0";}
+document.addEventListener("mouseover",function(e){var c=e.target.closest(".card");if(c)mainkan(c);});
+document.addEventListener("mouseout",function(e){var c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))berhenti(c);});
+document.addEventListener("touchstart",function(e){var c=e.target.closest(".card");document.querySelectorAll(".card").forEach(function(x){if(x!==c)berhenti(x);});if(c)mainkan(c);},{passive:true});
+if(window.innerWidth<=760&&"IntersectionObserver" in window){
+var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)mainkan(en.target);else berhenti(en.target);});},{threshold:.6});
+new MutationObserver(function(){document.querySelectorAll(".card").forEach(function(c){io.observe(c);});}).observe(document.body,{childList:true,subtree:true});
+}
+})();
+</script>
+</body>
+</html>

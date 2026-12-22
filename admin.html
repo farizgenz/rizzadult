@@ -131,7 +131,18 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
       <p style="color:#f9a8d4;font-size:.88rem;margin:10px 0 0">↕️ Geser/drag gambar untuk mengubah urutan slide — urutan langsung tersimpan dan dipakai di website.</p><div id="jumboList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
     </div>
 
+    
     <div class="card">
+      <h2>📣 Jumbotron Iklan 2 (di bawah Semua Artis)</h2>
+      <p style="color:#f9a8d4;margin:0 0 12px;font-size:.92rem">Upload gambar iklan kedua, terpisah dari iklan pertama. Tampil di beranda di bawah Semua Artis, rasio 1920×600, bergantian tiap 5 detik. Bisa upload banyak sekaligus.</p>
+      <label>Link tujuan iklan (opsional, untuk upload berikutnya)</label>
+      <input id="ad2Link" placeholder="https://…">
+      <input id="ad2Files" type="file" accept="image/*" multiple style="margin-top:10px">
+      <button class="btn" id="ad2Btn">⬆️ Upload Iklan 2</button>
+      <div class="msg" id="ad2Msg"></div>
+      <div id="ad2List" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
+    </div>
+<div class="card">
       <h2>🎤 Halaman Artis</h2>
       <p style="color:#f9a8d4;font-size:.9rem">Setiap artis punya halaman sendiri di website dengan jumbotronnya sendiri. Pilih artis (dari film yang sudah diinput) atau ketik nama artis baru, lalu upload foto profil dan gambar jumbotronnya.</p>
       <label>Pilih Artis</label>
@@ -457,4 +468,27 @@ document.querySelectorAll("[data-addel]").forEach(function(b){b.onclick=async fu
 });
 })();
 </script>
-</body></html>
+
+<script>
+(function(){
+function db(){return firebase.database();}
+document.getElementById("ad2Btn").onclick=async function(){
+var files=[...document.getElementById("ad2Files").files];
+var msg=document.getElementById("ad2Msg");
+if(!files.length){msg.textContent="Pilih gambar iklan dulu.";return;}
+msg.textContent="Mengupload "+files.length+" iklan…";
+try{for(var f of files){var img=await compress(f,2560);
+await db().ref("rizzadultSite/ads2").push({img:img,link:document.getElementById("ad2Link").value.trim(),createdAt:Date.now()});}
+document.getElementById("ad2Files").value="";msg.textContent="Iklan 2 terupload ✓";}
+catch(e){msg.textContent="Gagal upload: "+e.message;}
+};
+db().ref("rizzadultSite/ads2").on("value",function(snap){
+var v=snap.val()||{};var items=Object.entries(v).sort(function(a,b){return (a[1].createdAt||0)-(b[1].createdAt||0);});
+document.getElementById("ad2List").innerHTML=items.length?items.map(function(e){
+return '<div style="position:relative"><img src="'+e[1].img+'" style="width:220px;aspect-ratio:1920/600;object-fit:cover;display:block"><button class="btn ghost" data-ad2del="'+e[0]+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>';}).join(""):'<span style="color:#f9a8d4;font-size:.88rem">Belum ada iklan 2.</span>';
+document.querySelectorAll("[data-ad2del]").forEach(function(b){b.onclick=async function(){if(confirm("Hapus iklan ini?"))await db().ref("rizzadultSite/ads2/"+b.dataset.ad2del).remove();};});
+});
+})();
+</script>
+</body>
+</html>
