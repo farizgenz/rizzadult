@@ -521,8 +521,8 @@ x.drawImage(img,0,0,c.width,c.height);
 try{var d=x.getImageData(0,0,c.width,c.height),px=d.data;
 for(var i=0;i<px.length;i+=4){var r=px[i],g=px[i+1],b=px[i+2];
 var mn=Math.min(r,g,b);
-var alpha=mn>235?0:(mn>200?Math.round((235-mn)/35*255):255);
-px[i]=255;px[i+1]=255;px[i+2]=255;px[i+3]=Math.min(px[i+3],alpha);}
+if(mn>235){px[i+3]=0;}
+else if(mn>200){px[i+3]=Math.round(px[i+3]*(235-mn)/35);}}
 x.putImageData(d,0,0);}catch(e){}
 res(c.toDataURL("image/png"));};img.onerror=rej;img.src=URL.createObjectURL(file);});}
 document.getElementById("featBtn").onclick=async function(){
@@ -531,7 +531,7 @@ var msg=document.getElementById("featMsg");
 if(!files.length){msg.textContent="Pilih gambar logo dulu.";return;}
 msg.textContent="Mengupload "+files.length+" logo…";
 try{for(var f of files){var img=await featPng(f);
-await db().ref("rizzadultSite/featured").push({img:img,putih:true,link:document.getElementById("featLink").value.trim(),createdAt:Date.now()});}
+await db().ref("rizzadultSite/featured").push({img:img,link:document.getElementById("featLink").value.trim(),createdAt:Date.now()});}
 document.getElementById("featFiles").value="";msg.textContent="Logo Featured On terupload ✓";}
 catch(e){msg.textContent="Gagal upload: "+e.message;}
 };
@@ -540,31 +540,6 @@ var v=snap.val()||{};var items=Object.entries(v).sort(function(a,b){return (a[1]
 document.getElementById("featList").innerHTML=items.length?items.map(function(e){
 return '<div style="position:relative;background:rgba(255,255,255,.08);padding:8px"><img src="'+e[1].img+'" style="height:36px;max-width:160px;object-fit:contain;display:block"><button class="btn ghost" data-featdel="'+e[0]+'" style="position:absolute;top:2px;right:2px;padding:2px 8px;font-size:.75rem">Hapus</button></div>';}).join(""):'<span style="color:#f9a8d4;font-size:.88rem">Belum ada logo Featured On.</span>';
 document.querySelectorAll("[data-featdel]").forEach(function(b){b.onclick=async function(){if(confirm("Hapus logo ini?"))await db().ref("rizzadultSite/featured/"+b.dataset.featdel).remove();};});
-});
-})();
-</script>
-<script>
-(function(){
-var done={};
-firebase.database().ref("rizzadultSite/featured").on("value",function(snap){
-var v=snap.val()||{};
-Object.entries(v).forEach(function(e){
-var id=e[0],x=e[1];
-if(done[id]||!x.img||x.putih)return;done[id]=1;
-var img=new Image();
-img.onload=function(){
-var c=document.createElement("canvas");c.width=img.width;c.height=img.height;
-var ctx=c.getContext("2d");ctx.drawImage(img,0,0);
-try{var d=ctx.getImageData(0,0,c.width,c.height),px=d.data;
-for(var i=0;i<px.length;i+=4){var mn=Math.min(px[i],px[i+1],px[i+2]);
-var alpha=mn>235?0:(mn>200?Math.round((235-mn)/35*255):255);
-px[i]=255;px[i+1]=255;px[i+2]=255;px[i+3]=Math.min(px[i+3],alpha);}
-ctx.putImageData(d,0,0);
-firebase.database().ref("rizzadultSite/featured/"+id).update({img:c.toDataURL("image/png"),putih:true});
-}catch(err){}
-};
-img.src=x.img;
-});
 });
 })();
 </script>
