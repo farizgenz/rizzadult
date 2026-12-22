@@ -357,7 +357,7 @@ function openAllArtists(noRoute){currentView="artis";currentArtist=null;if(!noRo
   document.getElementById("azBar").innerHTML=azBtn("Semua",azPilih==="Semua",false)+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(h=>azBtn(h,azPilih===h,!hurufAda.has(h))).join("");
   document.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{window._azPilih=b.dataset.az;openAllArtists(true);});
   const tampil=azPilih==="Semua"?semua:semua.filter(n=>n.trim().charAt(0).toUpperCase()===azPilih);
-  document.getElementById("artistGrid").innerHTML=tampil.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b></div>';}).join("")||'<p>Tidak ada artis berawalan '+esc(azPilih)+'.</p>';
+  document.getElementById("artistGrid").innerHTML=tampil.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Tidak ada artis berawalan '+esc(azPilih)+'.</p>';
   document.querySelectorAll(".artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -373,7 +373,7 @@ function openArtist(name,noRoute){currentView="artist";currentArtist=name;if(!no
   clearInterval(artistJumboTimer);
   if(imgs.length>1){let idx=0;artistJumboTimer=setInterval(()=>{const els=jb.querySelectorAll(":scope > img");if(!els.length)return;els[idx].classList.remove("on");idx=(idx+1)%els.length;els[idx].classList.add("on");},Math.max(1,heroSecs)*1000);}
   const ph=artistPhoto(name);
-  jb.appendChild(headEl);headEl.innerHTML=(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<div><h2 style="margin:0">'+esc(name)+'</h2><div style="color:#fca5a5">'+artistCount(name)+' video</div></div>';
+  jb.appendChild(headEl);headEl.innerHTML=(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<div><h2 style="margin:0">'+esc(name)+'</h2></div>';
   document.getElementById("artistFilmsTitle").textContent="🎬 Video "+name;
   const list=FILMS.filter(f=>f.artist===name);
   document.getElementById("artistFilms").innerHTML=list.map(card).join("")||'<p>Belum ada video.</p>';
