@@ -227,6 +227,7 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
 
   <section id="allArtists" hidden>
     <h2 style="margin:16px 0 4px">⭐ Semua Artis</h2>
+    <div style="position:relative;max-width:420px;margin:12px 0 4px"><input id="azSearch" placeholder="🔍 Cari nama artis…" autocomplete="off" style="width:100%;padding:13px 42px 13px 16px;border-radius:999px;border:1px solid rgba(220,38,38,.55);background:rgba(0,0,0,.45);color:#fff;font-size:1rem;outline:none"><button id="azSearchX" type="button" aria-label="Hapus pencarian" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;display:none">✕</button></div>
     <div id="azBar" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px"></div>
     <div class="artist-grid" id="artistGrid"></div>
   </section>
@@ -356,8 +357,9 @@ function openAllArtists(noRoute){currentView="artis";currentArtist=null;if(!noRo
   const azBtn=(label,aktif,mati)=>'<button type="button" data-az="'+label+'" '+(mati?"disabled":"")+' style="min-width:38px;padding:8px 10px;border-radius:999px;border:1px solid rgba(220,38,38,.5);cursor:'+(mati?"default":"pointer")+';font-weight:800;background:'+(aktif?"#dc2626":"rgba(220,38,38,.12)")+';color:'+(aktif?"#fff":mati?"rgba(255,255,255,.3)":"#fff")+'">'+label+'</button>';
   document.getElementById("azBar").innerHTML=azBtn("Semua",azPilih==="Semua",false)+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(h=>azBtn(h,azPilih===h,!hurufAda.has(h))).join("");
   document.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{window._azPilih=b.dataset.az;openAllArtists(true);});
-  const tampil=azPilih==="Semua"?semua:semua.filter(n=>n.trim().charAt(0).toUpperCase()===azPilih);
-  document.getElementById("artistGrid").innerHTML=tampil.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Tidak ada artis berawalan '+esc(azPilih)+'.</p>';
+  const q=(window._azQ||"").toLowerCase();
+  const tampil=(azPilih==="Semua"?semua:semua.filter(n=>n.trim().charAt(0).toUpperCase()===azPilih)).filter(n=>!q||n.toLowerCase().includes(q));
+  document.getElementById("artistGrid").innerHTML=tampil.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Tidak ada artis yang cocok.</p>';
   document.querySelectorAll(".artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -572,6 +574,21 @@ a.addEventListener("click",function(){setMenuAktif(a.getAttribute("href"));});
 });
 window.addEventListener("hashchange",function(){setMenuAktif(location.hash);});
 setMenuAktif(location.hash);
+})();
+</script>
+
+<script>
+(function(){
+var inp=document.getElementById("azSearch"),x=document.getElementById("azSearchX");
+if(!inp)return;
+inp.addEventListener("input",function(){
+window._azQ=inp.value.trim();
+x.style.display=inp.value?"block":"none";
+var pos=inp.selectionStart;
+openAllArtists(true);
+inp.focus();try{inp.setSelectionRange(pos,pos);}catch(e){}
+});
+x.onclick=function(){inp.value="";window._azQ="";x.style.display="none";openAllArtists(true);inp.focus();};
 })();
 </script>
 </body></html>
