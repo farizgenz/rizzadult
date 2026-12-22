@@ -182,6 +182,11 @@ html,body{overflow-x:clip}
 @keyframes ageKen{from{transform:scale(1)}to{transform:scale(1.12)}}
 @media(max-width:760px){#featuredLogos{gap:18px 14px!important}#featuredLogos>*{flex-basis:calc((100% - 28px)/3)!important}#featuredLogos>.featBreak{display:none!important}#featuredLogos img{max-width:none!important}}
 @media(min-width:761px){#featuredLogos{justify-content:center!important}#featuredLogos>*{flex-basis:calc((100% - 6*clamp(8px,2vw,20px))/7)!important}#featuredLogos>.featBreak{flex-basis:100%!important;height:0;margin-top:calc(-1*clamp(14px,3vw,26px))}}
+#featuredLogos{display:block!important}
+.featRow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(14px,3vw,26px) clamp(8px,2vw,20px)}
+.featRow+.featRow{margin-top:clamp(14px,3vw,26px)}
+.featItem{flex:0 0 calc((100% - 6*clamp(8px,2vw,20px))/7);min-width:0}
+@media(max-width:760px){.featRow{gap:18px 14px}.featRow+.featRow{margin-top:18px}.featItem{flex-basis:calc((100% - 28px)/3)}}
 </style><style id="homeArtistsCss">
 .home-artist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:14px 0 8px}
 .home-artist-grid .artist-card:nth-child(n+9){display:none}
@@ -740,10 +745,13 @@ firebase.database().ref("rizzadultSite/featured").on("value",function(snap){
 var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).filter(function(x){return x.img;});
 var sec=document.getElementById("featuredOn");
 sec.style.display=(items.length&&currentView==="home")?"block":"none";
-document.getElementById("featuredLogos").innerHTML=items.map(function(x,xi){
-var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:170/48;object-fit:contain;display:block">';
-var itemStyle='flex:0 0 calc((100% - 4*clamp(8px,2vw,20px))/5);min-width:0';
-var el=x.link?'<a href="'+x.link+'" target="_blank" rel="noopener" style="'+itemStyle+'">'+img+'</a>':'<div style="'+itemStyle+'">'+img+'</div>';return el+(xi===4?'<div class="featBreak"></div>':'');}).join("");
+document.getElementById("featuredLogos").innerHTML=(function(){
+function satu(x){var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:170/48;object-fit:contain;display:block">';
+return x.link?'<a href="'+x.link+'" target="_blank" rel="noopener" class="featItem">'+img+'</a>':'<div class="featItem">'+img+'</div>';}
+var atas=items.slice(0,5).map(satu).join("");
+var bawah=items.slice(5).map(satu).join("");
+return '<div class="featRow featRow5">'+atas+'</div>'+(bawah?'<div class="featRow featRow7">'+bawah+'</div>':'');
+})();
 });
 })();
 </script>
