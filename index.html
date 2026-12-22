@@ -180,7 +180,8 @@ html,body{overflow-x:clip}
 @keyframes ageBlur{from{filter:blur(18px);opacity:.4}to{filter:blur(0);opacity:1}}
 @keyframes ageFlip{from{transform:perspective(900px) rotateY(70deg);opacity:.3}to{transform:perspective(900px) rotateY(0);opacity:1}}
 @keyframes ageKen{from{transform:scale(1)}to{transform:scale(1.12)}}
-@media(max-width:760px){#featuredLogos{grid-template-columns:repeat(3,1fr)!important;gap:18px 14px!important}#featuredLogos img{max-width:none!important}}
+@media(max-width:760px){#featuredLogos{gap:18px 14px!important}#featuredLogos>*{flex-basis:calc((100% - 28px)/3)!important}#featuredLogos img{max-width:none!important}}
+@media(min-width:761px){#featuredLogos{max-width:920px!important;margin:0 auto!important}}
 </style><style id="homeArtistsCss">
 .home-artist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:14px 0 8px}
 .home-artist-grid .artist-card:nth-child(n+9){display:none}
@@ -288,7 +289,7 @@ html,body{overflow-x:clip}
   <div class="chips" id="kategori" style="display:none"></div>
   <section id="featuredOn" style="display:none;color:#fff;box-sizing:border-box;width:100vw;max-width:100vw;margin:22px calc(50% - 50vw) 0;padding:34px clamp(10px,2vw,28px) 40px;text-align:center">
     <div style="letter-spacing:.18em;font-size:.85rem;font-weight:600;margin-bottom:26px">FEATURED ON</div>
-    <div id="featuredLogos" style="display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;align-items:center;gap:clamp(14px,3vw,26px) clamp(8px,2vw,20px);width:100%;margin:0"></div>
+    <div id="featuredLogos" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(14px,3vw,26px) clamp(8px,2vw,20px);width:100%;margin:0"></div>
   </section>
 </main>
 <footer>RIZZADULT - Tempatnya Mamahku Yang Hot · khusus 18+</footer>
@@ -741,7 +742,8 @@ var sec=document.getElementById("featuredOn");
 sec.style.display=(items.length&&currentView==="home")?"block":"none";
 document.getElementById("featuredLogos").innerHTML=items.map(function(x){
 var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:170/48;object-fit:contain;display:block">';
-return x.link?'<a href="'+x.link+'" target="_blank" rel="noopener">'+img+'</a>':img;}).join("");
+var itemStyle='flex:0 0 calc((100% - 4*clamp(8px,2vw,20px))/5);min-width:0';
+return x.link?'<a href="'+x.link+'" target="_blank" rel="noopener" style="'+itemStyle+'">'+img+'</a>':'<div style="'+itemStyle+'">'+img+'</div>';}).join("");
 });
 })();
 </script>
