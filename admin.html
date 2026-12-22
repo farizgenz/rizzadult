@@ -82,7 +82,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
       <label>Poster / foto (upload gambar)</label><input id="fPoster" type="file" accept="image/*">
       <label>Link video (mp4 langsung / embed)</label><input id="fVideo" placeholder="https://…/video.mp4">
       <label>atau upload highlight/trailer (mp4/webm/mov, maks 8 MB)</label><input id="fHighlight" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov">
-      <p style="color:#f9a8d4;font-size:.85rem;margin:6px 0 0">Kalau highlight diupload, link video di atas tidak perlu diisi. Saat edit film, kosongkan upload untuk mempertahankan highlight lama.</p>
+      <p style="color:#f9a8d4;font-size:.85rem;margin:6px 0 0">Kalau highlight diupload, link video di atas tidak perlu diisi. Highlight disimpan terpisah dan baru dimuat saat kartu film diklik, jadi halaman tetap ringan. Saat edit film, kosongkan upload untuk mempertahankan highlight lama; isi link video untuk mengganti highlight dengan link.</p>
       <button class="btn" id="addBtn">➕ Tambah Film</button> <button class="btn ghost" id="cancelEditBtn" hidden>Batal Edit</button>
       <div class="msg" id="addMsg"></div>
     </div>
@@ -230,16 +230,20 @@ $("addBtn").onclick=async()=>{
   if(hf&&hf.size>8*1024*1024){$("addMsg").textContent="Highlight terlalu besar ("+(hf.size/1048576).toFixed(1)+" MB). Maksimal 8 MB — kompres dulu atau pakai link video.";return;}
   try{
     let hl="";if(hf){$("addMsg").textContent="Mengupload highlight…";hl=await fileToData(hf);}
+    const link=$("fVideo").value.trim();
     if(editingId){
       const old=filmsCache[editingId]||{};
-      const upd={t:t,artist:$("fArtist").value.trim(),c:$("fCat").value,d:$("fDur").value.trim()||"—",video:hl||$("fVideo").value.trim()||old.video||""};
+      const upd={t:t,artist:$("fArtist").value.trim(),c:$("fCat").value,d:$("fDur").value.trim()||"—",video:hl?"":(link||old.video||""),highlight:hl?true:(link?false:!!old.highlight)};
       if(pf)upd.poster=await compress(pf);
+      if(hl)await db.ref("rizzadultSite/highlights/"+editingId).set({video:hl,createdAt:Date.now()});
+      else if(link)await db.ref("rizzadultSite/highlights/"+editingId).remove();
       await db.ref("rizzadultSite/films/"+editingId).update(upd);
       resetForm();$("addMsg").textContent="Film berhasil diedit ✓";
     }else{
       let poster="";if(pf)poster=await compress(pf);
-      const film={t:t,artist:$("fArtist").value.trim(),c:$("fCat").value,d:$("fDur").value.trim()||"—",v:"0",poster:poster,video:hl||$("fVideo").value.trim(),createdAt:Date.now()};
-      await db.ref("rizzadultSite/films").push(film);
+      const film={t:t,artist:$("fArtist").value.trim(),c:$("fCat").value,d:$("fDur").value.trim()||"—",v:"0",poster:poster,video:hl?"":link,highlight:!!hl,createdAt:Date.now()};
+      const ref=await db.ref("rizzadultSite/films").push(film);
+      if(hl){try{await db.ref("rizzadultSite/highlights/"+ref.key).set({video:hl,createdAt:Date.now()});}catch(e){await ref.remove().catch(()=>{});throw e;}}
       resetForm();$("addMsg").textContent="Film ditambahkan ✓";
     }
   }catch(e){$("addMsg").textContent="Gagal menyimpan: "+e.message+" (cek Rules database sudah dipublish?)";}
@@ -392,12 +396,14 @@ function attachSuggest(inputId,boxId){
 }
 attachSuggest("fArtist","fArtistSuggest");
 attachSuggest("artistNew","artistNewSuggest");
+const hlMigrating=new Set();
 function loadFilms(){
   db.ref("rizzadultSite/films").on("value",snap=>{
-    const v=snap.val()||{};filmsCache=v;const items=Object.entries(v).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
+    const v=snap.val()||{};filmsCache=v;
+    Object.entries(v).forEach(([id,f])=>{if(f&&f.video&&f.video.indexOf("data:video")===0&&!hlMigrating.has(id)){hlMigrating.add(id);db.ref("rizzadultSite/highlights/"+id).set({video:f.video,createdAt:Date.now()}).then(()=>db.ref("rizzadultSite/films/"+id).update({video:"",highlight:true})).catch(()=>hlMigrating.delete(id));}});const items=Object.entries(v).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
     $("filmList").innerHTML=items.length?items.map(([id,f])=>'<div class="film">'+(f.poster?'<img src="'+f.poster+'">':'<img>')+'<div class="info"><h3>'+f.t+'</h3><p>'+(f.artist?f.artist+' · ':'')+f.c+' · '+f.d+'</p></div><button class="btn ghost" data-edit="'+id+'">Edit</button> <button class="btn ghost" data-del="'+id+'">Hapus</button></div>').join(""):"Belum ada film. Tambahkan lewat form di atas.";
-    document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const f=filmsCache[b.dataset.edit]||{};editingId=b.dataset.edit;$("fTitle").value=f.t||"";$("fArtist").value=f.artist||"";$("fCat").value=f.c||"Romantis";$("fDur").value=f.d==="—"?"":(f.d||"");$("fVideo").value=(f.video&&f.video.indexOf("data:")!==0)?f.video:"";$("fHighlight").value="";$("fPoster").value="";$("formTitle").textContent="✏️ Edit Film";$("addBtn").textContent="💾 Simpan Edit";$("cancelEditBtn").hidden=false;$("addMsg").textContent="Mengedit: "+(f.t||"")+" — poster lama tetap dipakai kalau tidak upload baru.";window.scrollTo({top:0,behavior:"smooth"});});
-    document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus film ini?"))await db.ref("rizzadultSite/films/"+b.dataset.del).remove();});
+    document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const f=filmsCache[b.dataset.edit]||{};editingId=b.dataset.edit;$("fTitle").value=f.t||"";$("fArtist").value=f.artist||"";$("fCat").value=f.c||"Romantis";$("fDur").value=f.d==="—"?"":(f.d||"");$("fVideo").value=(f.video&&f.video.indexOf("data:")!==0)?f.video:"";$("fHighlight").value="";$("fPoster").value="";$("formTitle").textContent="✏️ Edit Film";$("addBtn").textContent="💾 Simpan Edit";$("cancelEditBtn").hidden=false;$("addMsg").textContent="Mengedit: "+(f.t||"")+" — poster lama tetap dipakai kalau tidak upload baru"+((f.highlight||(f.video&&f.video.indexOf("data:")===0))?"; highlight lama tetap dipakai kalau upload dikosongkan dan link tidak diisi":"")+".";window.scrollTo({top:0,behavior:"smooth"});});
+    document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus film ini?")){await db.ref("rizzadultSite/films/"+b.dataset.del).remove();await db.ref("rizzadultSite/highlights/"+b.dataset.del).remove().catch(()=>{});}});
   });
 }
 </script>
