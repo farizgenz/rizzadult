@@ -26,7 +26,7 @@ main{padding:0 clamp(14px,3vw,40px) 40px}
 .hero p{margin:0 0 18px;color:#fecdd3;max-width:620px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border:none;border-radius:999px;color:#fff;font-weight:800;cursor:pointer;text-decoration:none;background:linear-gradient(90deg,#e11d48,#f43f5e,#fb923c,#f43f5e,#e11d48);background-size:260% 100%;animation:gradShift 6s linear infinite;box-shadow:0 10px 26px rgba(225,29,72,.5)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 6px}
-.chips button{padding:8px 16px;border-radius:999px;border:1px solid rgba(244,114,182,.45);background:rgba(59,5,24,.6);color:#ffe9f2;font:inherit;font-weight:600;cursor:pointer}
+.chips button{flex:0 0 auto;white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid rgba(244,114,182,.45);background:rgba(59,5,24,.6);color:#ffe9f2;font:inherit;font-weight:600;cursor:pointer}
 .chips button.on{background:linear-gradient(90deg,#e11d48,#f97316);color:#fff;border-color:transparent}
 section h2{margin:26px 0 14px;font-size:1.35rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
@@ -161,6 +161,8 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
 .artist-head img,.artist-head .artist-ava{opacity:1!important;position:relative;width:104px;aspect-ratio:3/4;height:auto;object-fit:cover;border-radius:14px;border:3px solid #dc2626;margin:0;flex:none}
 .artist-head h2{text-shadow:0 2px 10px rgba(0,0,0,.9)}
 @media(max-width:760px){.artist-head{left:10px;bottom:10px;padding:6px 12px 6px 6px;gap:10px;border-radius:16px}.artist-head img,.artist-head .artist-ava{width:40px;border-width:2px;border-radius:10px}.artist-head h2{font-size:1rem}}
+section[id],h2[id]{scroll-margin-top:96px}
+@media(max-width:760px){section[id],h2[id]{scroll-margin-top:84px}}
 </style><style id="homeArtistsCss">
 .home-artist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:14px 0 8px}
 .home-artist-grid .artist-card:nth-child(n+13){display:none}
@@ -238,7 +240,11 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
     <div class="grid" id="artistFilms"></div>
   </section>
   <h2 id="artis" style="margin:18px 0 4px;font-size:1.15rem">⭐ Kategori Artis</h2>
-  <div class="chips" id="artisChips" style="margin-top:8px"></div>
+  <div class="artisSlideWrap" style="position:relative">
+  <button id="artisPrev" type="button" aria-label="Geser kiri" style="position:absolute;left:-6px;top:50%;transform:translateY(-50%);z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)">‹</button>
+  <div class="chips" id="artisChips" style="margin-top:8px;flex-wrap:nowrap;overflow-x:auto;scroll-behavior:smooth;padding:4px 40px;scrollbar-width:none;-webkit-overflow-scrolling:touch"></div>
+  <button id="artisNext" type="button" aria-label="Geser kanan" style="position:absolute;right:-6px;top:50%;transform:translateY(-50%);z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)">›</button>
+  </div>
   <section id="terbaru"><h2>🔥 Terbaru</h2><div class="grid" id="gridNew"></div></section>
   <section id="populer"><h2>❤️ Paling Populer</h2><div class="grid" id="gridPop"></div></section>
   <section id="homeArtists">
@@ -589,6 +595,23 @@ openAllArtists(true);
 inp.focus();try{inp.setSelectionRange(pos,pos);}catch(e){}
 });
 x.onclick=function(){inp.value="";window._azQ="";x.style.display="none";openAllArtists(true);inp.focus();};
+})();
+</script>
+
+<script>
+(function(){
+var c=document.getElementById("artisChips"),prev=document.getElementById("artisPrev"),next=document.getElementById("artisNext");
+if(!c)return;
+function panah(){
+var desktop=window.innerWidth>760;
+var bisa=c.scrollWidth>c.clientWidth+8;
+prev.style.display=next.style.display=(desktop&&bisa)?"block":"none";
+}
+prev.onclick=function(){c.scrollBy({left:-320,behavior:"smooth"});};
+next.onclick=function(){c.scrollBy({left:320,behavior:"smooth"});};
+window.addEventListener("resize",panah);
+new MutationObserver(panah).observe(c,{childList:true});
+panah();setTimeout(panah,800);
 })();
 </script>
 </body></html>
