@@ -180,6 +180,7 @@ html,body{overflow-x:clip}
 @keyframes ageBlur{from{filter:blur(18px);opacity:.4}to{filter:blur(0);opacity:1}}
 @keyframes ageFlip{from{transform:perspective(900px) rotateY(70deg);opacity:.3}to{transform:perspective(900px) rotateY(0);opacity:1}}
 @keyframes ageKen{from{transform:scale(1)}to{transform:scale(1.12)}}
+@media(max-width:760px){#featuredLogos{grid-template-columns:repeat(3,1fr)!important;gap:18px 14px!important}#featuredLogos img{max-width:none!important}}
 </style><style id="homeArtistsCss">
 .home-artist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:14px 0 8px}
 .home-artist-grid .artist-card:nth-child(n+9){display:none}
@@ -285,9 +286,9 @@ html,body{overflow-x:clip}
     <div id="adDots2" style="position:absolute;left:0;right:0;bottom:10px;display:flex;gap:6px;justify-content:center;z-index:5"></div>
   </div>
   <div class="chips" id="kategori" style="display:none"></div>
-  <section id="featuredOn" style="display:none;color:#fff;margin:22px calc(50% - 50vw) 0;padding:34px clamp(16px,4vw,56px) 40px;text-align:center">
+  <section id="featuredOn" style="display:none;color:#fff;margin:22px calc(50% - 50vw) 0;padding:34px clamp(12px,4vw,56px) 40px;text-align:center">
     <div style="letter-spacing:.18em;font-size:.85rem;font-weight:600;margin-bottom:26px">FEATURED ON</div>
-    <div id="featuredLogos" style="display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;align-items:center;gap:26px 20px;max-width:1100px;margin:0 auto"></div>
+    <div id="featuredLogos" style="display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;align-items:center;gap:clamp(14px,3vw,26px) clamp(8px,2vw,20px);max-width:1100px;margin:0 auto"></div>
   </section>
 </main>
 <footer>RIZZADULT - Tempatnya Mamahku Yang Hot · khusus 18+</footer>
@@ -670,7 +671,7 @@ box.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;},{passive
 box.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(idx+(dx<0?1:-1));sx=null;},{passive:true});
 firebase.database().ref("rizzadultSite/ads").on("value",function(snap){
 var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).filter(function(x){return x.img;});
-total=items.length;box.style.display=total?"block":"none";
+total=items.length;box.style.display=(total&&currentView==="home")?"block":"none";
 document.getElementById("adSlides").innerHTML=items.map(function(x){
 var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:1920/600;object-fit:cover;display:block">';
 return '<div style="flex:0 0 100%">'+(x.link?'<a href="'+x.link+'" target="_blank" rel="noopener">'+img+'</a>':img)+'</div>';}).join("");
@@ -704,7 +705,7 @@ box.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;},{passive
 box.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(idx+(dx<0?1:-1));sx=null;},{passive:true});
 firebase.database().ref(path).on("value",function(snap){
 var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).filter(function(x){return x.img;});
-total=items.length;box.style.display=total?"block":"none";
+total=items.length;box.style.display=(total&&currentView==="home")?"block":"none";
 document.getElementById(slidesId).innerHTML=items.map(function(x){
 var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:1920/600;object-fit:cover;display:block">';
 return '<div style="flex:0 0 100%">'+(x.link?'<a href="'+x.link+'" target="_blank" rel="noopener">'+img+'</a>':img)+'</div>';}).join("");
@@ -737,7 +738,7 @@ new MutationObserver(function(){document.querySelectorAll(".card").forEach(funct
 firebase.database().ref("rizzadultSite/featured").on("value",function(snap){
 var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).filter(function(x){return x.img;});
 var sec=document.getElementById("featuredOn");
-sec.style.display=items.length?"block":"none";
+sec.style.display=(items.length&&currentView==="home")?"block":"none";
 document.getElementById("featuredLogos").innerHTML=items.map(function(x){
 var img='<img src="'+x.img+'" alt="" style="width:100%;max-width:170px;aspect-ratio:170/48;object-fit:contain;display:block">';
 return x.link?'<a href="'+x.link+'" target="_blank" rel="noopener">'+img+'</a>':img;}).join("");
