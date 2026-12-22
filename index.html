@@ -163,6 +163,7 @@ filter:blur(28px);animation:ageLiquid 14s ease-in-out infinite alternate}
 @media(max-width:760px){.artist-head{left:10px;bottom:10px;padding:6px 12px 6px 6px;gap:10px;border-radius:16px}.artist-head img,.artist-head .artist-ava{width:40px;border-width:2px;border-radius:10px}.artist-head h2{font-size:1rem}}
 section[id],h2[id]{scroll-margin-top:96px}
 @media(max-width:760px){section[id],h2[id]{scroll-margin-top:84px}}
+@media(min-width:761px){.grid{grid-template-columns:repeat(4,1fr)!important}.grid .card:nth-child(n+9){display:none}}
 </style><style id="homeArtistsCss">
 .home-artist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:14px 0 8px}
 .home-artist-grid .artist-card:nth-child(n+13){display:none}
@@ -229,7 +230,7 @@ section[id],h2[id]{scroll-margin-top:96px}
 
   <section id="allArtists" hidden>
     <h2 style="margin:16px 0 4px">⭐ Semua Artis</h2>
-    <div style="position:relative;max-width:420px;margin:12px 0 4px"><input id="azSearch" placeholder="🔍 Cari nama artis…" autocomplete="off" style="width:100%;padding:13px 42px 13px 16px;border-radius:999px;border:1px solid rgba(220,38,38,.55);background:rgba(0,0,0,.45);color:#fff;font-size:1rem;outline:none"><button id="azSearchX" type="button" aria-label="Hapus pencarian" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;display:none">✕</button></div>
+    <div style="position:relative;max-width:420px;margin:12px 0 4px"><input id="azSearch" data-clearx="1" placeholder="🔍 Cari nama artis…" autocomplete="off" style="width:100%;padding:13px 42px 13px 16px;border-radius:999px;border:1px solid rgba(220,38,38,.55);background:rgba(0,0,0,.45);color:#fff;font-size:1rem;outline:none"><button id="azSearchX" type="button" aria-label="Hapus pencarian" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;display:none">✕</button></div>
     <div id="azBar" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px"></div>
     <div class="artist-grid" id="artistGrid"></div>
   </section>
@@ -246,6 +247,13 @@ section[id],h2[id]{scroll-margin-top:96px}
   <button id="artisNext" type="button" aria-label="Geser kanan" style="position:absolute;right:-6px;top:50%;transform:translateY(-50%);z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)">›</button>
   </div>
   <section id="terbaru"><h2>🔥 Terbaru</h2><div class="grid" id="gridNew"></div></section>
+  <section id="recommended"><h2>✨ Recommended For You</h2><div class="grid" id="gridRec"></div></section>
+  <div id="adJumbo" style="position:relative;margin:22px 0;border-radius:18px;overflow:hidden;display:none">
+    <div id="adSlides" style="display:flex;transition:transform .6s ease"></div>
+    <button id="adPrev" type="button" aria-label="Iklan sebelumnya" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(220,38,38,.9);color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer">‹</button>
+    <button id="adNext" type="button" aria-label="Iklan berikutnya" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(220,38,38,.9);color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer">›</button>
+    <div id="adDots" style="position:absolute;left:0;right:0;bottom:10px;display:flex;gap:6px;justify-content:center;z-index:5"></div>
+  </div>
   <section id="populer"><h2>❤️ Paling Populer</h2><div class="grid" id="gridPop"></div></section>
   <section id="homeArtists">
     <h2 style="margin:26px 0 4px;font-size:1.15rem">⭐ Semua Artis</h2>
@@ -352,9 +360,9 @@ if(pendingRoute&&pendingRoute.includes("/artis")){
     if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}
   });
 }
-function showHome(noRoute){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","terbaru","populer","homeArtists","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
-function hideHome(){["heroBox","heroDots","artis","artisChips","terbaru","populer","homeArtists","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
-function openAllArtists(noRoute){currentView="artis";currentArtist=null;if(!noRoute)setRoute("/artis");
+function showHome(noRoute){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","terbaru","recommended","adJumbo","populer","homeArtists","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
+function hideHome(){["heroBox","heroDots","artis","artisChips","terbaru","recommended","adJumbo","populer","homeArtists","kategoriTitle","kategori"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
+function openAllArtists(noRoute,noScroll){currentView="artis";currentArtist=null;if(!noRoute)setRoute("/artis");
   hideHome();document.getElementById("artistPage").hidden=true;
   const sec=document.getElementById("allArtists");sec.hidden=false;
   const semua=artistNames();
@@ -367,7 +375,7 @@ function openAllArtists(noRoute){currentView="artis";currentArtist=null;if(!noRo
   const tampil=(azPilih==="Semua"?semua:semua.filter(n=>n.trim().charAt(0).toUpperCase()===azPilih)).filter(n=>!q||n.toLowerCase().includes(q));
   document.getElementById("artistGrid").innerHTML=tampil.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Tidak ada artis yang cocok.</p>';
   document.querySelectorAll(".artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
-  window.scrollTo({top:0,behavior:"smooth"});
+  if(!noScroll)window.scrollTo({top:0,behavior:"smooth"});
 }
 function openArtist(name,noRoute){currentView="artist";currentArtist=name;if(!noRoute)setRoute("/artis/"+slugify(name));
   hideHome();document.getElementById("allArtists").hidden=true;
@@ -418,6 +426,7 @@ function render(){
   paintHomeArtists();
   const list=FILMS.filter(f=>(cat==="Semua"||f.c===cat)&&(artist==="Semua Artis"||f.artist===artist)&&(f.t.toLowerCase().includes(query)||(f.artist||"").toLowerCase().includes(query)));
   document.getElementById("gridNew").innerHTML=list.map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
+  document.getElementById("gridRec").innerHTML=[...list].sort(()=>Math.random()-.5).map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
   document.getElementById("gridPop").innerHTML=[...list].reverse().map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
   document.querySelectorAll(".card").forEach(el=>el.onclick=()=>{
     document.getElementById("playerTitle").textContent=el.dataset.title;
@@ -591,10 +600,10 @@ inp.addEventListener("input",function(){
 window._azQ=inp.value.trim();
 x.style.display=inp.value?"block":"none";
 var pos=inp.selectionStart;
-openAllArtists(true);
+openAllArtists(true,true);
 inp.focus();try{inp.setSelectionRange(pos,pos);}catch(e){}
 });
-x.onclick=function(){inp.value="";window._azQ="";x.style.display="none";openAllArtists(true);inp.focus();};
+x.onclick=function(){inp.value="";window._azQ="";x.style.display="none";openAllArtists(true,true);inp.focus();};
 })();
 </script>
 
@@ -612,6 +621,33 @@ next.onclick=function(){c.scrollBy({left:320,behavior:"smooth"});};
 window.addEventListener("resize",panah);
 new MutationObserver(panah).observe(c,{childList:true});
 panah();setTimeout(panah,800);
+})();
+</script>
+
+<script>
+(function(){
+var idx=0,timer=null,total=0;
+function go(i){if(!total)return;idx=(i+total)%total;
+document.getElementById("adSlides").style.transform="translateX(-"+(idx*100)+"%)";
+document.querySelectorAll("#adDots span").forEach(function(d,j){d.style.background=j===idx?"#dc2626":"rgba(255,255,255,.55)";});}
+document.getElementById("adPrev").onclick=function(){go(idx-1);};
+document.getElementById("adNext").onclick=function(){go(idx+1);};
+var sx=null,box=document.getElementById("adJumbo");
+box.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;},{passive:true});
+box.addEventListener("touchend",function(e){if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)go(idx+(dx<0?1:-1));sx=null;},{passive:true});
+firebase.database().ref("rizzadultSite/ads").on("value",function(snap){
+var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).filter(function(x){return x.img;});
+total=items.length;box.style.display=total?"block":"none";
+document.getElementById("adSlides").innerHTML=items.map(function(x){
+var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:728/90;object-fit:cover;display:block">';
+return '<div style="flex:0 0 100%">'+(x.link?'<a href="'+x.link+'" target="_blank" rel="noopener">'+img+'</a>':img)+'</div>';}).join("");
+document.getElementById("adDots").innerHTML=items.map(function(){return '<span style="width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55)"></span>';}).join("");
+var desktop=window.innerWidth>760;
+document.getElementById("adPrev").style.display=document.getElementById("adNext").style.display=(desktop&&total>1)?"block":"none";
+document.getElementById("adDots").style.display=desktop?"flex":"none";
+clearInterval(timer);go(0);
+if(total>1)timer=setInterval(function(){go(idx+1);},5000);
+});
 })();
 </script>
 </body></html>
