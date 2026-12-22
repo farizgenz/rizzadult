@@ -739,7 +739,7 @@ var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.cre
 var sec=document.getElementById("featuredOn");
 sec.style.display=items.length?"block":"none";
 document.getElementById("featuredLogos").innerHTML=items.map(function(x){
-var img='<img src="'+x.img+'" alt="" style="height:38px;max-width:190px;object-fit:contain;display:block;filter:brightness(0) invert(1)">';
+var img='<img src="'+x.img+'" alt="" style="height:38px;max-width:190px;object-fit:contain;display:block">';
 return x.link?'<a href="'+x.link+'" target="_blank" rel="noopener">'+img+'</a>':img;}).join("");
 });
 })();
