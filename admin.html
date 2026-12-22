@@ -97,6 +97,21 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
         <button class="btn" id="ageSecsBtn">💾 Simpan Waktu</button>
       </div>
       <div class="msg" id="ageSecsMsg"></div>
+      <label style="margin-top:14px">Gaya transisi ganti cover</label>
+      <select id="ageTransSel">
+        <option value="fade">Fade (memudar halus)</option>
+        <option value="zoom">Zoom In (membesar masuk)</option>
+        <option value="slideL">Geser dari Kanan</option>
+        <option value="slideR">Geser dari Kiri</option>
+        <option value="slideU">Geser dari Bawah</option>
+        <option value="slideD">Geser dari Atas</option>
+        <option value="blur">Blur (kabur jadi jelas)</option>
+        <option value="flip">Flip 3D (berputar)</option>
+        <option value="kenburns">Ken Burns (zoom pelan terus)</option>
+        <option value="none">Tanpa Transisi (langsung ganti)</option>
+      </select>
+      <button class="btn" id="ageTransBtn" style="margin-top:10px">💾 Simpan Transisi</button>
+      <div class="msg" id="ageTransMsg"></div>
       <div id="ageCoverPrev" style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"></div>
     </div>
     <div class="card">
@@ -234,8 +249,13 @@ $("ageSecsBtn").onclick=async()=>{
   try{await db.ref("rizzadultSite/ageSecs").set(v);$("ageSecsMsg").textContent="Waktu ganti cover disimpan: "+v+" detik per gambar ✓";}
   catch(e){$("ageSecsMsg").textContent="Gagal menyimpan: "+e.message;}
 };
+$("ageTransBtn").onclick=async()=>{
+  try{await db.ref("rizzadultSite/ageTrans").set($("ageTransSel").value);$("ageTransMsg").textContent="Gaya transisi cover disimpan ✓";}
+  catch(e){$("ageTransMsg").textContent="Gagal menyimpan: "+e.message;}
+};
 function loadAgeCover(){
   db.ref("rizzadultSite/ageSecs").on("value",snap=>{const v=Number(snap.val());if(v>=1&&v<=60)$("ageSecs").value=v;});
+  db.ref("rizzadultSite/ageTrans").on("value",snap=>{if(snap.val())$("ageTransSel").value=snap.val();});
   db.ref("rizzadultSite/ageCovers").on("value",snap=>{
     const v=snap.val()||{};const items=Object.entries(v).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
     $("ageCoverPrev").innerHTML=items.length?items.map(([id,x])=>'<div style="position:relative"><img src="'+x.img+'" style="width:130px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;display:block"><button class="btn ghost" data-agedel="'+id+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>').join(""):'<span style="color:#f9a8d4;font-size:.9rem">Belum ada cover baru — gerbang 18+ memakai cover lama / tampil polos hitam-merah.</span>';
