@@ -421,7 +421,7 @@ document.querySelectorAll('a[href="#terbaru"]').forEach(a=>a.addEventListener("c
 document.querySelectorAll('a[href="#populer"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goSection("populer");}));
 document.querySelectorAll('a[href="#kategori"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goSection("kategoriTitle");}));
 function bindCards(){document.querySelectorAll(".card").forEach(el=>el.onclick=()=>{openPlayer(el);});}
-function openPlayer(el){document.getElementById("playerTitle").textContent=el.dataset.title;document.getElementById("playerMeta").textContent=el.dataset.meta;const vid=el.dataset.video,scr=document.getElementById("playerScreen");if(vid&&/\.(mp4|webm|mov)(\?|$)/i.test(vid)){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}else if(vid){scr.innerHTML='<iframe src="'+vid+'" allowfullscreen style="width:100%;height:100%;border:0;border-radius:18px;background:#000"></iframe>';scr.style.padding="0";}else{scr.innerHTML='<div style="font-size:3rem">▶</div><div>Pemutar film — konten video akan tampil di sini setelah diupload admin.</div>';scr.style.padding="20px";}document.getElementById("player").style.display="flex";}
+function openPlayer(el){document.getElementById("playerTitle").textContent=el.dataset.title;document.getElementById("playerMeta").textContent=el.dataset.meta;const vid=el.dataset.video,scr=document.getElementById("playerScreen");if(vid&&(/^(data:video\/)/i.test(vid)||/\.(mp4|webm|mov)(\?|$)/i.test(vid))){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}else if(vid){scr.innerHTML='<iframe src="'+vid+'" allowfullscreen style="width:100%;height:100%;border:0;border-radius:18px;background:#000"></iframe>';scr.style.padding="0";}else{scr.innerHTML='<div style="font-size:3rem">▶</div><div>Pemutar film — konten video akan tampil di sini setelah diupload admin.</div>';scr.style.padding="20px";}document.getElementById("player").style.display="flex";}
 
 let homeArtistOrder=null;
 function paintHomeArtists(){
@@ -450,7 +450,7 @@ function render(){
     document.getElementById("playerTitle").textContent=el.dataset.title;
     document.getElementById("playerMeta").textContent=el.dataset.meta;
     const vid=el.dataset.video,scr=document.getElementById("playerScreen");
-    if(vid&&/\.(mp4|webm|mov)(\?|$)/i.test(vid)){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}
+    if(vid&&(/^(data:video\/)/i.test(vid)||/\.(mp4|webm|mov)(\?|$)/i.test(vid))){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}
     else if(vid){scr.innerHTML='<iframe src="'+vid+'" allowfullscreen style="width:100%;height:100%;border:0;border-radius:18px;background:#000"></iframe>';scr.style.padding="0";}
     else{scr.innerHTML='<div style="font-size:3rem">▶</div><div>Pemutar film — konten video akan tampil di sini setelah diupload admin.</div>';scr.style.padding="20px";}
     document.getElementById("player").style.display="flex";
