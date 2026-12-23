@@ -187,6 +187,10 @@ html,body{overflow-x:clip}
 .featRow+.featRow{margin-top:clamp(14px,3vw,26px)}
 .featItem{flex:0 0 calc((100% - 6*clamp(8px,2vw,20px))/7);min-width:0}
 @media(max-width:760px){.featRow{gap:18px 14px}.featRow+.featRow{margin-top:18px}.featItem{flex-basis:calc((100% - 28px)/3)}}
+.pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 6px}
+.pager button{min-width:38px;height:38px;padding:0 10px;border:1px solid rgba(220,38,38,.55);background:rgba(0,0,0,.45);color:#fff;font-weight:700;cursor:pointer;border-radius:0}
+.pager button.on{background:#dc2626;border-color:#dc2626}
+.pager button:disabled{opacity:.35;cursor:default}
 </style><style id="homeArtistsCss">
 .home-artist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:14px 0 8px}
 .home-artist-grid .artist-card:nth-child(n+9){display:none}
@@ -252,7 +256,7 @@ html,body{overflow-x:clip}
   <div class="hero-dots" id="heroDots"></div>
 
   <section id="allArtists" hidden>
-    <h2 style="margin:16px 0 4px">⭐ Semua Artis</h2>
+    <h2 style="margin:16px 0 4px">Semua Artis</h2>
     <div style="position:relative;max-width:420px;margin:12px 0 4px"><input id="azSearch" data-clearx="1" placeholder="🔍 Cari nama artis…" autocomplete="off" style="width:100%;padding:13px 42px 13px 16px;border-radius:999px;border:1px solid rgba(220,38,38,.55);background:rgba(0,0,0,.45);color:#fff;font-size:1rem;outline:none"><button id="azSearchX" type="button" aria-label="Hapus pencarian" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;display:none">✕</button></div>
     <div id="azBar" style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px"></div>
     <div class="artist-grid" id="artistGrid"></div>
@@ -263,24 +267,24 @@ html,body{overflow-x:clip}
     <h2 id="artistFilmsTitle">🎬 Video</h2>
     <div class="grid" id="artistFilms"></div>
   </section>
-  <h2 id="artis" style="margin:18px 0 4px;font-size:1.15rem">⭐ Kategori Artis</h2>
+  <h2 id="artis" style="margin:18px 0 4px;font-size:1.15rem">Kategori Artis</h2>
   <div class="artisSlideWrap" id="artisSlideWrap" style="position:relative">
   <button id="artisPrev" type="button" aria-label="Geser kiri" style="position:absolute;left:-6px;top:50%;transform:translateY(-50%);z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)">‹</button>
   <div class="chips" id="artisChips" style="margin-top:8px;flex-wrap:nowrap;overflow-x:auto;scroll-behavior:smooth;padding:4px 40px;scrollbar-width:none;-webkit-overflow-scrolling:touch"></div>
   <button id="artisNext" type="button" aria-label="Geser kanan" style="position:absolute;right:-6px;top:50%;transform:translateY(-50%);z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)">›</button>
   </div>
-  <section id="terbaru"><h2>🔥 Terbaru</h2><div class="grid" id="gridNew"></div></section>
-  <section id="recommended"><h2>✨ Recommended For You</h2><div class="grid" id="gridRec"></div></section>
+  <section id="terbaru"><h2>Terbaru</h2><div class="grid" id="gridNew"></div><div class="pager" id="pagerNew"></div></section>
+  <section id="recommended"><h2>Recommended For You</h2><div class="grid" id="gridRec"></div><div class="pager" id="pagerRec"></div></section>
   <div id="adJumbo">
     <div id="adSlides" style="display:flex;transition:transform .6s ease"></div>
     <button id="adPrev" type="button" aria-label="Iklan sebelumnya" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(220,38,38,.9);color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer">‹</button>
     <button id="adNext" type="button" aria-label="Iklan berikutnya" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(220,38,38,.9);color:#fff;font-size:1.3rem;font-weight:800;cursor:pointer">›</button>
     <div id="adDots" style="position:absolute;left:0;right:0;bottom:10px;display:flex;gap:6px;justify-content:center;z-index:5"></div>
   </div>
-  <section id="populer"><h2>❤️ Paling Populer</h2><div class="grid" id="gridPop"></div></section>
+  <section id="populer"><h2>Paling Populer</h2><div class="grid" id="gridPop"></div><div class="pager" id="pagerPop"></div></section>
   <section id="homeArtists">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 4px">
-      <h2 style="margin:0;font-size:1.15rem">⭐ Semua Artis</h2>
+      <h2 style="margin:0;font-size:1.15rem">Semua Artis</h2>
       <button class="btn" id="lihatSemuaArtis" type="button" style="border-radius:0;padding:9px 18px;font-size:.9rem">Lihat Semua Artis</button>
     </div>
     <div class="home-artist-grid" id="homeArtistGrid"></div>
@@ -456,6 +460,25 @@ function paintHomeArtists(){
   btn.style.display=names.length>6?"":"none";
   btn.onclick=()=>openAllArtists();
 }
+let recKunci="",recList=[];const pageState={New:1,Rec:1,Pop:1};const PER_PAGE=8;
+function paintPage(gridId,pagerId,arr,key){
+  const total=Math.max(1,Math.ceil(arr.length/PER_PAGE));
+  if(pageState[key]>total)pageState[key]=total;
+  const pg=pageState[key];
+  document.getElementById(gridId).innerHTML=arr.slice((pg-1)*PER_PAGE,pg*PER_PAGE).map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
+  const pager=document.getElementById(pagerId);
+  if(total<=1){pager.innerHTML="";return;}
+  let h='<button type="button" data-pg="prev" '+(pg===1?"disabled":"")+'>‹</button>';
+  for(let i=1;i<=total;i++)h+='<button type="button" data-pg="'+i+'" class="'+(i===pg?"on":"")+'">'+i+'</button>';
+  h+='<button type="button" data-pg="next" '+(pg===total?"disabled":"")+'>›</button>';
+  pager.innerHTML=h;
+  pager.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const v=b.dataset.pg;
+    pageState[key]=v==="prev"?pg-1:v==="next"?pg+1:Number(v);
+    render();
+    document.getElementById(gridId).scrollIntoView({behavior:"smooth",block:"start"});
+  });
+}
 function render(){
   const artists=["Semua Artis",...new Set(FILMS.map(f=>f.artist).filter(Boolean))];
   const ac=document.getElementById("artisChips");
@@ -463,9 +486,11 @@ function render(){
   ac.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.artist==="Semua Artis")openAllArtists();else openArtist(b.dataset.artist);});
   paintHomeArtists();
   const list=FILMS.filter(f=>(cat==="Semua"||f.c===cat)&&(artist==="Semua Artis"||f.artist===artist)&&(f.t.toLowerCase().includes(query)||(f.artist||"").toLowerCase().includes(query)));
-  document.getElementById("gridNew").innerHTML=list.map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
-  document.getElementById("gridRec").innerHTML=[...list].sort(()=>Math.random()-.5).map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
-  document.getElementById("gridPop").innerHTML=[...list].reverse().map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
+  const kunci=list.map(f=>f._id).join(",");
+  if(recKunci!==kunci){recKunci=kunci;recList=[...list].sort(()=>Math.random()-.5);}
+  paintPage("gridNew","pagerNew",list,"New");
+  paintPage("gridRec","pagerRec",recList,"Rec");
+  paintPage("gridPop","pagerPop",[...list].reverse(),"Pop");
   bindCards();
 }
 render();
