@@ -173,6 +173,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
     </div>
     <div class="card">
       <h2>📋 Daftar Film</h2>
+      <input id="filmSearch" placeholder="🔍 Cari nama film…" autocomplete="off" style="margin-bottom:12px">
       <div id="filmList" style="max-height:375px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">Memuat…</div>
     </div>
   </div>
@@ -449,8 +450,8 @@ const hlMigrating=new Set();
 function loadFilms(){
   db.ref("rizzadultSite/films").on("value",snap=>{
     const v=snap.val()||{};filmsCache=v;
-    Object.entries(v).forEach(([id,f])=>{if(f&&f.video&&f.video.indexOf("data:video")===0&&!hlMigrating.has(id)){hlMigrating.add(id);db.ref("rizzadultSite/highlights/"+id).set({video:f.video,createdAt:Date.now()}).then(()=>db.ref("rizzadultSite/films/"+id).update({video:"",highlight:true})).catch(()=>hlMigrating.delete(id));}});const items=Object.entries(v).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
-    $("filmList").innerHTML=items.length?items.map(([id,f])=>'<div class="film">'+(f.poster?'<img src="'+f.poster+'">':'<img>')+'<div class="info"><h3>'+f.t+'</h3><p>'+(f.artist?f.artist+' · ':'')+f.c+' · '+f.d+'</p></div><button class="btn ghost" data-edit="'+id+'" title="Edit">✏️</button> <button class="btn ghost" data-del="'+id+'" title="Hapus">🗑️</button></div>').join(""):"Belum ada film. Tambahkan lewat form di atas.";
+    Object.entries(v).forEach(([id,f])=>{if(f&&f.video&&f.video.indexOf("data:video")===0&&!hlMigrating.has(id)){hlMigrating.add(id);db.ref("rizzadultSite/highlights/"+id).set({video:f.video,createdAt:Date.now()}).then(()=>db.ref("rizzadultSite/films/"+id).update({video:"",highlight:true})).catch(()=>hlMigrating.delete(id));}});const kata=(document.getElementById("filmSearch")?.value||"").toLowerCase().trim();const items=Object.entries(v).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0)).filter(([id,f])=>!kata||String(f.t||"").toLowerCase().includes(kata)||String(f.artist||"").toLowerCase().includes(kata));
+    $("filmList").innerHTML=items.length?items.map(([id,f])=>'<div class="film">'+(f.poster?'<img src="'+f.poster+'">':'<img>')+'<div class="info"><h3>'+f.t+'</h3><p>'+(f.artist?f.artist+' · ':'')+f.c+' · '+f.d+'</p></div><button class="btn ghost" data-edit="'+id+'" title="Edit">✏️</button> <button class="btn ghost" data-del="'+id+'" title="Hapus">🗑️</button></div>').join(""):(kata?"Tidak ada film yang cocok.":"Belum ada film. Tambahkan lewat form di atas.");
     document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const f=filmsCache[b.dataset.edit]||{};editingId=b.dataset.edit;$("fTitle").value=f.t||"";$("fArtist").value=f.artist||"";$("fCat").value=f.c||"Romantis";$("fDur").value=f.d==="—"?"":(f.d||"");$("fVideo").value=(f.video&&f.video.indexOf("data:")!==0)?f.video:"";$("fHighlight").value="";$("fPoster").value="";$("formTitle").textContent="✏️ Edit Film";$("addBtn").textContent="💾 Simpan Edit";$("cancelEditBtn").hidden=false;$("addMsg").textContent="Mengedit: "+(f.t||"")+" — poster lama tetap dipakai kalau tidak upload baru"+((f.highlight||(f.video&&f.video.indexOf("data:")===0))?"; highlight lama tetap dipakai kalau upload dikosongkan dan link tidak diisi":"")+".";window.scrollTo({top:0,behavior:"smooth"});});
     document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus film ini?")){await db.ref("rizzadultSite/films/"+b.dataset.del).remove();await db.ref("rizzadultSite/highlights/"+b.dataset.del).remove().catch(()=>{});}});
   });
@@ -666,6 +667,6 @@ document.addEventListener("DOMContentLoaded",function(){
  });
 });
 </script>
-</body>
+<script id="filmSearchJs">document.addEventListener("DOMContentLoaded",function(){var i=document.getElementById("filmSearch");if(i)i.addEventListener("input",function(){if(typeof loadFilms==="function")loadFilms();});});</script></body>
 
 </html>
