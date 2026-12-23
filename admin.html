@@ -657,6 +657,15 @@ function pasang(){
 setInterval(pasang,700);
 })();
 </script>
+<script id="iklanKeDalamJs">
+document.addEventListener("DOMContentLoaded",function(){
+ var panel=document.getElementById("panel");if(!panel)return;
+ ["adBtn","ad2Btn"].forEach(function(id){
+  var b=document.getElementById(id);if(!b)return;
+  var card=b.closest(".card");if(card&&!panel.contains(card))panel.appendChild(card);
+ });
+});
+</script>
 </body>
 
 </html>
