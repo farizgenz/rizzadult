@@ -66,7 +66,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
   </div>
   <div id="panel" hidden>
     <div style="display:flex;gap:10px;justify-content:center;margin:16px 0 4px">
-      <a class="btn ghost" href="index.html" style="text-decoration:none">Lihat Website</a>
+      <a href="index.html" title="Web publik RizzAdult" aria-label="Web publik RizzAdult" style="width:42px;height:42px;border-radius:50%;background:#000;border:1px solid rgba(220,38,38,.6);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#facc15;font-weight:900;font-style:italic">ZZ</a>
       <button class="btn ghost" id="logoutBtn">Keluar</button>
     </div>
     <div class="card">
@@ -132,7 +132,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
         <button class="btn" id="jumboSecsBtn">💾 Simpan Waktu</button>
       </div>
       <div class="msg" id="jumboSecsMsg"></div>
-      <p style="color:#f9a8d4;font-size:.88rem;margin:10px 0 0">↕️ Geser/drag gambar untuk mengubah urutan slide — urutan langsung tersimpan dan dipakai di website.</p><div id="jumboList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
+      <p style="color:#f9a8d4;font-size:.88rem;margin:10px 0 0">↕️ Geser/drag gambar untuk mengubah urutan slide — urutan langsung tersimpan dan dipakai di website.</p><div id="jumboList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;max-height:282px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
     </div>
 
     
@@ -145,7 +145,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
       <input id="featFiles" type="file" accept="image/*" multiple style="margin-top:10px">
       <button class="btn" id="featBtn">⬆️ Upload Logo Featured</button>
       <div class="msg" id="featMsg"></div>
-      <div id="featList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
+      <div id="featList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;max-height:240px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
     </div>
 <div class="card">
       <h2>🎤 Halaman Artis</h2>
@@ -393,8 +393,8 @@ function renderArtistList(){
     return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(220,38,38,.25)">'
       +(pr.photo?'<img src="'+pr.photo+'" style="width:44px;height:58px;object-fit:cover;border-radius:8px;flex:none">':'<div style="width:44px;height:58px;border-radius:8px;background:rgba(220,38,38,.2);display:flex;align-items:center;justify-content:center;flex:none">🎤</div>')
       +'<div style="flex:1;min-width:0;font-weight:700">'+esc+'</div>'
-      +'<button class="btn ghost" data-aedit="'+esc+'" style="padding:6px 12px">✏️ Edit</button>'
-      +'<button class="btn ghost" data-adel="'+esc+'" style="padding:6px 12px">🗑️ Hapus</button></div>';
+      +'<button class="btn ghost" data-aedit="'+esc+'" style="padding:6px 12px" title="Edit">✏️</button>'
+      +'<button class="btn ghost" data-adel="'+esc+'" style="padding:6px 12px" title="Hapus">🗑️</button></div>';
   }).join("");
   box.querySelectorAll("[data-aedit]").forEach(b=>b.onclick=async()=>{
     const old=b.dataset.aedit;
@@ -450,7 +450,7 @@ function loadFilms(){
   db.ref("rizzadultSite/films").on("value",snap=>{
     const v=snap.val()||{};filmsCache=v;
     Object.entries(v).forEach(([id,f])=>{if(f&&f.video&&f.video.indexOf("data:video")===0&&!hlMigrating.has(id)){hlMigrating.add(id);db.ref("rizzadultSite/highlights/"+id).set({video:f.video,createdAt:Date.now()}).then(()=>db.ref("rizzadultSite/films/"+id).update({video:"",highlight:true})).catch(()=>hlMigrating.delete(id));}});const items=Object.entries(v).sort((a,b)=>(b[1].createdAt||0)-(a[1].createdAt||0));
-    $("filmList").innerHTML=items.length?items.map(([id,f])=>'<div class="film">'+(f.poster?'<img src="'+f.poster+'">':'<img>')+'<div class="info"><h3>'+f.t+'</h3><p>'+(f.artist?f.artist+' · ':'')+f.c+' · '+f.d+'</p></div><button class="btn ghost" data-edit="'+id+'">Edit</button> <button class="btn ghost" data-del="'+id+'">Hapus</button></div>').join(""):"Belum ada film. Tambahkan lewat form di atas.";
+    $("filmList").innerHTML=items.length?items.map(([id,f])=>'<div class="film">'+(f.poster?'<img src="'+f.poster+'">':'<img>')+'<div class="info"><h3>'+f.t+'</h3><p>'+(f.artist?f.artist+' · ':'')+f.c+' · '+f.d+'</p></div><button class="btn ghost" data-edit="'+id+'" title="Edit">✏️</button> <button class="btn ghost" data-del="'+id+'" title="Hapus">🗑️</button></div>').join(""):"Belum ada film. Tambahkan lewat form di atas.";
     document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const f=filmsCache[b.dataset.edit]||{};editingId=b.dataset.edit;$("fTitle").value=f.t||"";$("fArtist").value=f.artist||"";$("fCat").value=f.c||"Romantis";$("fDur").value=f.d==="—"?"":(f.d||"");$("fVideo").value=(f.video&&f.video.indexOf("data:")!==0)?f.video:"";$("fHighlight").value="";$("fPoster").value="";$("formTitle").textContent="✏️ Edit Film";$("addBtn").textContent="💾 Simpan Edit";$("cancelEditBtn").hidden=false;$("addMsg").textContent="Mengedit: "+(f.t||"")+" — poster lama tetap dipakai kalau tidak upload baru"+((f.highlight||(f.video&&f.video.indexOf("data:")===0))?"; highlight lama tetap dipakai kalau upload dikosongkan dan link tidak diisi":"")+".";window.scrollTo({top:0,behavior:"smooth"});});
     document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus film ini?")){await db.ref("rizzadultSite/films/"+b.dataset.del).remove();await db.ref("rizzadultSite/highlights/"+b.dataset.del).remove().catch(()=>{});}});
   });
