@@ -755,6 +755,16 @@ return '<div class="featRow featRow5">'+atas+'</div>'+(bawah?'<div class="featRo
 });
 })();
 </script>
+<style id="iklanDalamCss">body.belumMasuk #adJumbo,body.belumMasuk #adJumbo2{display:none!important}</style>
+<script id="iklanDalamJs">
+(function(){
+ function cek(){
+  var masuk=sessionStorage.getItem("rizzPass")==="1"&&sessionStorage.getItem("rizzAdult18")==="1";
+  document.body.classList.toggle("belumMasuk",!masuk);
+ }
+ cek();setInterval(cek,400);
+})();
+</script>
 </body>
 
 </html>
