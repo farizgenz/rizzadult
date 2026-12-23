@@ -757,9 +757,24 @@ function berhenti(card){var v=card.querySelector(".hoverPlay");if(!v)return;v.pa
 document.addEventListener("mouseover",function(e){var c=e.target.closest(".card");if(c)mainkan(c);});
 document.addEventListener("mouseout",function(e){var c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget))berhenti(c);});
 document.addEventListener("touchstart",function(e){var c=e.target.closest(".card");document.querySelectorAll(".card").forEach(function(x){if(x!==c)berhenti(x);});if(c)mainkan(c);},{passive:true});
-if(window.innerWidth<=760&&"IntersectionObserver" in window){
-var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)mainkan(en.target);else berhenti(en.target);});},{threshold:.6});
-new MutationObserver(function(){document.querySelectorAll(".card").forEach(function(c){io.observe(c);});}).observe(document.body,{childList:true,subtree:true});
+if(window.innerWidth<=760){
+var autoTimer=null;
+function pilihTengah(){
+  var tengah=window.innerHeight/2,best=null,bestJarak=1e9;
+  document.querySelectorAll(".card").forEach(function(c){
+    var r=c.getBoundingClientRect();
+    if(r.bottom<0||r.top>window.innerHeight)return;
+    var jarak=Math.abs((r.top+r.bottom)/2-tengah);
+    if(jarak<bestJarak){bestJarak=jarak;best=c;}
+  });
+  document.querySelectorAll(".card").forEach(function(c){if(c!==best)berhenti(c);});
+  if(best)mainkan(best);
+}
+function jadwalPilih(){clearTimeout(autoTimer);autoTimer=setTimeout(pilihTengah,120);}
+window.addEventListener("scroll",jadwalPilih,{passive:true});
+window.addEventListener("resize",jadwalPilih);
+new MutationObserver(jadwalPilih).observe(document.body,{childList:true,subtree:true});
+jadwalPilih();
 }
 })();
 </script>
