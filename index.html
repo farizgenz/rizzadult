@@ -476,7 +476,8 @@ function paintPage(gridId,pagerId,arr,key){
     const v=b.dataset.pg;
     pageState[key]=v==="prev"?pg-1:v==="next"?pg+1:Number(v);
     render();
-    document.getElementById(gridId).scrollIntoView({behavior:"smooth",block:"start"});
+    const sec=document.getElementById(gridId).closest("section");
+    if(sec)sec.scrollIntoView({behavior:"smooth",block:"start"});
   });
 }
 function render(){
