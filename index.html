@@ -226,6 +226,7 @@ section{content-visibility:auto;contain-intrinsic-size:auto 600px}#artistPage,#a
 #artistPager button.on{background:#dc2626}
 #artistHlJumbo{order:7;margin-top:20px}
 #artistFotoBox{aspect-ratio:1920/1000!important}
+#artistFotoJumbo{grid-template-columns:repeat(4,1fr)}
 #artistFotoJumbo .foto-sel{min-width:0}
 #artistFotoJumbo .foto-nama{font-size:.6rem;padding:16px 4px 7px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 }
@@ -484,18 +485,19 @@ function paintFotoArtisJumbo(){
   const wrap=document.getElementById("artistFotoJumbo");
   const nama=artistNames();
   const foto=nama.map(n=>({nama:n,img:artistPhoto(n)})).filter(x=>x.img);
-  if(foto.length<5){wrap.innerHTML="";return;}
-  const acak=[...foto].sort(()=>Math.random()-0.5);let antreFoto=acak.slice(5);
+  const jumlahFoto=window.innerWidth<=760?4:5;
+  if(foto.length<jumlahFoto){wrap.innerHTML="";return;}
+  const acak=[...foto].sort(()=>Math.random()-0.5);let antreFoto=acak.slice(jumlahFoto);
   const transisi=["tr-fade","tr-zoom","tr-geser","tr-ken"];
-  wrap.innerHTML=[0,1,2,3,4].map(i=>'<div class="foto-sel" data-sel="'+i+'"><img class="'+transisi[i%transisi.length]+' on" src="'+acak[i].img+'" alt=""><div class="foto-nama">'+esc(acak[i].nama)+'</div></div>').join("");
+  wrap.innerHTML=Array.from({length:jumlahFoto},(_,i)=>i).map(i=>'<div class="foto-sel" data-sel="'+i+'"><img class="'+transisi[i%transisi.length]+' on" src="'+acak[i].img+'" alt=""><div class="foto-nama">'+esc(acak[i].nama)+'</div></div>').join("");
   clearInterval(fotoArtisTimer);
   let giliran=0;
   fotoArtisTimer=setInterval(()=>{
     if(currentView!=="artis"){clearInterval(fotoArtisTimer);return;}
-    const sel=wrap.querySelector('[data-sel="'+(giliran%5)+'"]');giliran++;
+    const sel=wrap.querySelector('[data-sel="'+(giliran%jumlahFoto)+'"]');giliran++;
     if(!sel)return;
     if(!antreFoto.length)antreFoto=[...foto].sort(()=>Math.random()-0.5);
-    const tampil=[...wrap.querySelectorAll(".foto-nama")].map((el,i)=>i===(giliran-1)%5?null:el.textContent).filter(Boolean);
+    const tampil=[...wrap.querySelectorAll(".foto-nama")].map((el,i)=>i===(giliran-1)%jumlahFoto?null:el.textContent).filter(Boolean);
     let idxAntre=antreFoto.findIndex(x=>!tampil.includes(x.nama));
     if(idxAntre<0)idxAntre=0;
     const pilihan=antreFoto.splice(idxAntre,1)[0]||acak[0];
