@@ -261,6 +261,10 @@ section{content-visibility:auto;contain-intrinsic-size:auto 600px}
     <div class="artist-grid" id="artistGrid"></div>
   </section>
   <section id="artistPage" hidden>
+    <div id="artistHlJumbo" hidden style="position:relative;width:100vw;margin-left:calc(50% - 50vw);aspect-ratio:1920/1080;overflow:hidden;background:#000">
+      <video id="artistHlVideo" muted autoplay playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"></video>
+      <div id="artistHlJudul" style="position:absolute;left:0;right:0;bottom:0;padding:36px 22px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-weight:800;font-size:clamp(1rem,2.6vw,1.6rem);pointer-events:none"></div>
+    </div>
     <div class="artist-jumbo" id="artistJumbo"></div>
     <div class="artist-head" id="artistHead"></div>
     <h2 id="artistFilmsTitle">🎬 Video</h2>
@@ -419,6 +423,28 @@ function openAllArtists(noRoute,noScroll){currentView="artis";currentArtist=null
   document.querySelectorAll(".artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
   if(!noScroll)window.scrollTo({top:0,behavior:"smooth"});
 }
+let artistHlAntre=[],artistHlPos=0;
+async function mulaiArtistHl(name){
+  const box=document.getElementById("artistHlJumbo");
+  const lima=FILMS.filter(f=>f.artist===name&&f.highlight&&f._id).slice(0,5);
+  if(!lima.length){box.hidden=true;document.getElementById("artistHlVideo").pause();return;}
+  artistHlAntre=lima;artistHlPos=0;box.hidden=false;
+  putarArtistHl();
+}
+async function putarArtistHl(){
+  if(!artistHlAntre.length||currentView!=="artist")return;
+  const f=artistHlAntre[artistHlPos%artistHlAntre.length];
+  const vid=document.getElementById("artistHlVideo");
+  document.getElementById("artistHlJudul").textContent=f.title||"";
+  const src=await ambilSrcHl(f);
+  if(currentView!=="artist")return;
+  if(!src){artistHlPos=(artistHlPos+1)%artistHlAntre.length;putarArtistHl();return;}
+  vid.onended=()=>{artistHlPos=(artistHlPos+1)%artistHlAntre.length;putarArtistHl();};
+  vid.onerror=()=>{artistHlPos=(artistHlPos+1)%artistHlAntre.length;putarArtistHl();};
+  if(vid.dataset.fid!==f._id){vid.src=src;vid.dataset.fid=f._id;}
+  vid.muted=true;
+  const pr=vid.play();if(pr&&pr.catch)pr.catch(()=>{});
+}
 function openArtist(name,noRoute){currentView="artist";currentArtist=name;if(!noRoute)setRoute("/artis/"+slugify(name));
   hideHome();document.getElementById("allArtists").hidden=true;
   const sec=document.getElementById("artistPage");sec.hidden=false;
@@ -436,6 +462,7 @@ function openArtist(name,noRoute){currentView="artist";currentArtist=name;if(!no
   const list=FILMS.filter(f=>f.artist===name);
   document.getElementById("artistFilms").innerHTML=list.map(card).join("")||'<p>Belum ada video.</p>';
   bindCards();
+  mulaiArtistHl(name);
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll('a[href="#artis"]').forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openAllArtists();}));
@@ -463,12 +490,12 @@ function paintHomeArtists(){
   btn.style.display=names.length>6?"":"none";
   btn.onclick=()=>openAllArtists();
 }
-let recKunci="",recList=[];const pageState={New:1,Rec:1,Pop:1};const PER_PAGE=8;
+let recKunci="",recList=[];const pageState={New:1,Rec:1,Pop:1};function perPage(){return window.innerWidth<=760?4:8;}
 function paintPage(gridId,pagerId,arr,key){
-  const total=Math.max(1,Math.ceil(arr.length/PER_PAGE));
+  const total=Math.max(1,Math.ceil(arr.length/perPage()));
   if(pageState[key]>total)pageState[key]=total;
   const pg=pageState[key];
-  document.getElementById(gridId).innerHTML=arr.slice((pg-1)*PER_PAGE,pg*PER_PAGE).map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
+  document.getElementById(gridId).innerHTML=arr.slice((pg-1)*perPage(),pg*perPage()).map(card).join("")||'<p>Tidak ada film yang cocok.</p>';
   const pager=document.getElementById(pagerId);
   if(total<=1){pager.innerHTML="";return;}
   let h='<button type="button" data-pg="prev" '+(pg===1?"disabled":"")+'>‹</button>';
