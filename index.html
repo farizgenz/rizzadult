@@ -267,6 +267,11 @@ html,body{overflow-x:clip}
     <h2 id="artistFilmsTitle">🎬 Video</h2>
     <div class="grid" id="artistFilms"></div>
   </section>
+  <div id="hlJumbo" hidden style="position:relative;width:100vw;margin-left:calc(50% - 50vw);aspect-ratio:1920/800;overflow:hidden;background:#000">
+    <video id="hlVideo" muted autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>
+    <div id="hlJudul" style="position:absolute;left:0;right:0;bottom:0;padding:36px 22px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-weight:800;font-size:clamp(1rem,2.6vw,1.6rem);pointer-events:none"></div>
+    <div id="hlDots" style="position:absolute;right:16px;bottom:16px;display:flex;gap:6px;z-index:5"></div>
+  </div>
   <h2 id="artis" style="margin:18px 0 4px;font-size:1.15rem">Kategori Artis</h2>
   <div class="artisSlideWrap" id="artisSlideWrap" style="position:relative">
   <button id="artisPrev" type="button" aria-label="Geser kiri" style="position:absolute;left:-6px;top:50%;transform:translateY(-50%);z-index:5;width:38px;height:38px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5)">‹</button>
@@ -527,6 +532,40 @@ function heroAuto(){
   clearInterval(heroTimer);
   if(heroCount>1)heroTimer=setInterval(()=>heroGo(heroIdx+1),Math.max(1,heroSecs)*1000);
 }
+let hlAntre=[],hlPos=0,hlJalan=false;
+function mulaiHlJumbo(){
+  const lima=FILMS.filter(f=>f.highlight&&f._id).slice(0,5);
+  if(!lima.length){document.getElementById("hlJumbo").hidden=true;return;}
+  const kunci=lima.map(f=>f._id).join(",");
+  if(window._hlKunci===kunci&&hlJalan)return;
+  window._hlKunci=kunci;hlAntre=lima;hlPos=0;hlJalan=true;
+  document.getElementById("hlJumbo").hidden=false;
+  putarHlBerikut();
+}
+function paintHlDots(){
+  document.getElementById("hlDots").innerHTML=hlAntre.map((f,i)=>'<span style="width:'+(i===hlPos?"22px":"8px")+';height:8px;border-radius:999px;background:'+(i===hlPos?"#dc2626":"rgba(255,255,255,.45)")+';transition:all .3s"></span>').join("");
+}
+async function putarHlBerikut(){
+  if(!hlAntre.length)return;
+  const f=hlAntre[hlPos%hlAntre.length];
+  const vid=document.getElementById("hlVideo");
+  document.getElementById("hlJudul").textContent=f.title||"";
+  paintHlDots();
+  let src=hlCache[f._id]||"";
+  if(!src){
+    try{
+      const snap=await firebase.database().ref("rizzadultSite/highlights/"+f._id).once("value");
+      const v=snap.val();src=v&&v.video?v.video:"";
+      if(src)hlCache[f._id]=src;
+    }catch(e){}
+  }
+  if(window._hlKunci!==hlAntre.map(x=>x._id).join(","))return;
+  if(!src){hlPos=(hlPos+1)%hlAntre.length;putarHlBerikut();return;}
+  vid.src=src;vid.muted=true;
+  vid.onended=()=>{hlPos=(hlPos+1)%hlAntre.length;putarHlBerikut();};
+  vid.onerror=()=>{hlPos=(hlPos+1)%hlAntre.length;putarHlBerikut();};
+  const pr=vid.play();if(pr&&pr.catch)pr.catch(()=>{});
+}
 function paintHero(){
   const imgs=manualSlides.length?manualSlides:FILMS.map(f=>f.poster).filter(Boolean);
   const box=document.getElementById("heroSlides");
@@ -552,7 +591,7 @@ heroBox.addEventListener("touchend",e=>{
 try{
   firebase.database().ref("rizzadultSite/categories").on("value",snap=>{const v=snap.val();if(v){const names=Object.values(v).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.name).filter(Boolean);CATS=["Semua",...names];paintCats();render();}});
   firebase.database().ref("rizzadultSite/artists").on("value",snap=>{ARTIST_PROFILES=snap.val()||{};render();if(currentView==="artist"&&currentArtist)openArtist(currentArtist,true);else if(currentView==="artis")openAllArtists(true);if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}});
-  firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=filmsFrom(v);render();paintHero();if(currentView==="artist"&&currentArtist)openArtist(currentArtist,true);else if(currentView==="artis")openAllArtists(true);if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}}});
+  firebase.database().ref("rizzadultSite/films").on("value",snap=>{const v=snap.val();if(v){FILMS=filmsFrom(v);render();paintHero();mulaiHlJumbo();if(currentView==="artist"&&currentArtist)openArtist(currentArtist,true);else if(currentView==="artis")openAllArtists(true);if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}}});
   let ageImgs=[],ageIdx=0,ageTimer=null,ageSecs=3,ageOld=null,ageNew=[],ageTrans="fade";
 function paintAge(){const im=document.getElementById("ageCoverImg"),bd=document.getElementById("ageBackdrop");if(!ageImgs.length){im.style.display="none";bd.style.display="none";return;}im.src=ageImgs[ageIdx%ageImgs.length];im.style.display="block";bd.src=im.src;bd.style.display="block";
 const anim={fade:"ageBlur .7s ease",zoom:"ageZoomIn .8s ease",slideL:"ageSlideL .7s ease",slideR:"ageSlideR .7s ease",slideU:"ageSlideU .7s ease",slideD:"ageSlideD .7s ease",blur:"ageBlur .9s ease",flip:"ageFlip .8s ease",kenburns:"ageKen "+ageSecs+"s linear",none:"none"};
