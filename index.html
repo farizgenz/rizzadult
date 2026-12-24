@@ -426,7 +426,8 @@ function openAllArtists(noRoute,noScroll){currentView="artis";currentArtist=null
 let artistHlAntre=[],artistHlPos=0;
 async function mulaiArtistHl(name){
   const box=document.getElementById("artistHlJumbo");
-  const lima=FILMS.filter(f=>f.artist===name&&f.highlight&&f._id).slice(0,5);
+  let lima=FILMS.filter(f=>f.artist===name&&f.highlight&&f._id).slice(0,5);
+  if(!lima.length)lima=FILMS.filter(f=>f.highlight&&f._id).slice(0,5);
   if(!lima.length){box.hidden=true;document.getElementById("artistHlVideo").pause();return;}
   artistHlAntre=lima;artistHlPos=0;box.hidden=false;
   putarArtistHl();
