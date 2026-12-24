@@ -132,7 +132,7 @@ nav a.active{background:linear-gradient(90deg,#dc2626,#dc2626)!important;color:#
         <button class="btn" id="jumboSecsBtn">💾 Simpan Waktu</button>
       </div>
       <div class="msg" id="jumboSecsMsg"></div>
-      <p style="color:#f9a8d4;font-size:.88rem;margin:10px 0 0">🔢 Ganti nomor urut di gambar untuk mengubah urutan slide — urutan langsung tersimpan dan dipakai di website.</p><div id="jumboList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;max-height:282px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
+      <p style="color:#f9a8d4;font-size:.88rem;margin:10px 0 0">↕️ Drag/geser gambar (tahan lalu geser) atau ganti nomor urutnya untuk mengubah urutan slide — urutan langsung tersimpan dan dipakai di website.</p><div id="jumboList" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;max-height:282px;overflow-y:auto;padding-right:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain"></div>
     </div>
 
     
@@ -302,8 +302,53 @@ function loadJumboSecs(){db.ref("rizzadultSite/jumboSecs").on("value",snap=>{con
 function loadJumbo(){
   db.ref("rizzadultSite/jumboSlides").on("value",snap=>{
     const v=snap.val()||{};const items=Object.entries(v).sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
-    $("jumboList").innerHTML=items.length?items.map(([id,x],i)=>'<div class="jitem" data-jid="'+id+'" style="position:relative"><img src="'+x.img+'" style="width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block"><label style="position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.75);color:#fff;border-radius:999px;padding:3px 8px;font-size:.78rem;font-weight:700;display:flex;align-items:center;gap:5px">Urutan <input type="number" min="1" max="'+items.length+'" value="'+(i+1)+'" data-jno="'+id+'" style="width:52px;padding:3px 6px;border-radius:999px;border:1px solid #facc15;background:#111;color:#fff;font-weight:800;text-align:center"></label><button class="btn ghost" data-jdel="'+id+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>').join(""):'<span style="color:#f9a8d4;font-size:.9rem">Belum ada jumbotron manual — website memakai poster film.</span>';
+    $("jumboList").innerHTML=items.length?items.map(([id,x],i)=>'<div class="jitem" data-jid="'+id+'" style="position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none"><img src="'+x.img+'" style="width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block"><label style="position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.75);color:#fff;border-radius:999px;padding:3px 8px;font-size:.78rem;font-weight:700;display:flex;align-items:center;gap:5px">Urutan <input type="number" min="1" max="'+items.length+'" value="'+(i+1)+'" data-jno="'+id+'" style="width:52px;padding:3px 6px;border-radius:999px;border:1px solid #facc15;background:#111;color:#fff;font-weight:800;text-align:center"></label><button class="btn ghost" data-jdel="'+id+'" style="position:absolute;top:6px;right:6px;padding:4px 10px;font-size:.8rem">Hapus</button></div>').join(""):'<span style="color:#f9a8d4;font-size:.9rem">Belum ada jumbotron manual — website memakai poster film.</span>';
     document.querySelectorAll("[data-jdel]").forEach(b=>b.onclick=async()=>{if(confirm("Hapus gambar jumbotron ini?"))await db.ref("rizzadultSite/jumboSlides/"+b.dataset.jdel).remove();});
+    document.querySelectorAll(".jitem").forEach(el=>{
+      el.addEventListener("pointerdown",e=>{
+        if(e.target.closest("[data-jdel]")||e.target.closest("input"))return;
+        e.preventDefault();
+        const list=$("jumboList");
+        const rect=el.getBoundingClientRect();
+        const ghost=el.cloneNode(true);
+        ghost.style.cssText="position:fixed;left:"+rect.left+"px;top:"+rect.top+"px;width:"+rect.width+"px;height:"+rect.height+"px;z-index:9999;pointer-events:none;opacity:.9;transform:scale(1.04);box-shadow:0 18px 40px rgba(0,0,0,.55);border-radius:12px";
+        document.body.appendChild(ghost);
+        el.style.opacity=".3";el.style.outline="2px dashed #facc15";el.style.outlineOffset="2px";
+        const dx=e.clientX-rect.left,dy=e.clientY-rect.top;
+        let moved=false;
+        const move=ev=>{
+          moved=true;
+          ghost.style.left=(ev.clientX-dx)+"px";ghost.style.top=(ev.clientY-dy)+"px";
+          const sibs=[...list.querySelectorAll(".jitem")].filter(x=>x!==el);
+          for(const sib of sibs){
+            const r=sib.getBoundingClientRect();
+            if(ev.clientX>r.left-14&&ev.clientX<r.right+14&&ev.clientY>r.top-14&&ev.clientY<r.bottom+14){
+              const after=ev.clientX>r.left+r.width/2;
+              list.insertBefore(el,after?sib.nextSibling:sib);
+              break;
+            }
+          }
+          const lr=list.getBoundingClientRect();
+          if(ev.clientY<lr.top+40)list.scrollTop-=14;
+          if(ev.clientY>lr.bottom-40)list.scrollTop+=14;
+        };
+        const up=async()=>{
+          document.removeEventListener("pointermove",move);
+          document.removeEventListener("pointerup",up);
+          document.removeEventListener("pointercancel",up);
+          ghost.remove();el.style.opacity="";el.style.outline="";el.style.outlineOffset="";
+          if(!moved)return;
+          const order=[...list.querySelectorAll(".jitem")].map(x=>x.dataset.jid);
+          const base=Date.now()-order.length*1000;const upd={};
+          order.forEach((id,i)=>{upd["rizzadultSite/jumboSlides/"+id+"/createdAt"]=base+i*1000;});
+          try{await db.ref().update(upd);$("jumboMsg").textContent="Urutan jumbotron tersimpan ✓";}
+          catch(err){$("jumboMsg").textContent="Gagal menyimpan urutan: "+err.message;}
+        };
+        document.addEventListener("pointermove",move,{passive:false});
+        document.addEventListener("pointerup",up);
+        document.addEventListener("pointercancel",up);
+      });
+    });
     document.querySelectorAll("[data-jno]").forEach(inp=>inp.onchange=async()=>{
       const order=items.map(([id])=>id);
       const dari=order.indexOf(inp.dataset.jno);
