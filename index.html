@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="preconnect" href="https://rizzadult-aa028-default-rtdb.asia-southeast1.firebasedatabase.app">
+<link rel="preconnect" href="https://www.gstatic.com">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RIZZADULT - Tempatnya Mamahku Yang Hot</title>
 <link rel="icon" id="favicon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>">
@@ -191,6 +193,7 @@ html,body{overflow-x:clip}
 .pager button{min-width:38px;height:38px;padding:0 10px;border:1px solid rgba(220,38,38,.55);background:rgba(0,0,0,.45);color:#fff;font-weight:700;cursor:pointer;border-radius:0}
 .pager button.on{background:#dc2626;border-color:#dc2626}
 .pager button:disabled{opacity:.35;cursor:default}
+section{content-visibility:auto;contain-intrinsic-size:auto 600px}
 </style><style id="homeArtistsCss">
 .home-artist-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:14px 0 8px}
 .home-artist-grid .artist-card:nth-child(n+9){display:none}
@@ -332,7 +335,7 @@ paintCats();
 document.getElementById("searchInput").addEventListener("input",e=>{query=e.target.value.toLowerCase();render();});
 function esc(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
 function card(f){
-  const thumb=f.poster?'<img src="'+f.poster+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'';
+  const thumb=f.poster?'<img loading="lazy" decoding="async" src="'+f.poster+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'';
   const prev=(f.video&&(/^(data:video\/)/i.test(f.video)||/\.(mp4|webm|mov)(\?|$)/i.test(f.video)))?'<video class="hoverPlay" src="'+esc(f.video)+'" muted loop playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none"></video>':'';
   return '<article class="card" data-id="'+esc(f._id||"")+'" data-title="'+esc(f.t)+'" data-meta="'+esc(f.c)+' · '+esc(f.d)+' · '+esc(f.v||"0")+' ditonton">'
   +'<div class="thumb" style="background:'+(f.g||"linear-gradient(135deg,#9f1239,#f43f5e)")+'">'+thumb+prev+'<div class="play" style="position:relative">▶</div><span class="dur">'+esc(f.d)+'</span></div>'
@@ -412,7 +415,7 @@ function openAllArtists(noRoute,noScroll){currentView="artis";currentArtist=null
   document.querySelectorAll("[data-az]").forEach(b=>b.onclick=()=>{window._azPilih=b.dataset.az;openAllArtists(true);});
   const q=(window._azQ||"").toLowerCase();
   const tampil=(azPilih==="Semua"?semua:semua.filter(n=>n.trim().charAt(0).toUpperCase()===azPilih)).filter(n=>!q||n.toLowerCase().includes(q));
-  document.getElementById("artistGrid").innerHTML=tampil.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Tidak ada artis yang cocok.</p>';
+  document.getElementById("artistGrid").innerHTML=tampil.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img loading="lazy" decoding="async" src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b><span>'+artistCount(n)+' video</span></div>';}).join("")||'<p>Tidak ada artis yang cocok.</p>';
   document.querySelectorAll(".artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
   if(!noScroll)window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -428,7 +431,7 @@ function openArtist(name,noRoute){currentView="artist";currentArtist=name;if(!no
   clearInterval(artistJumboTimer);
   if(imgs.length>1){let idx=0;artistJumboTimer=setInterval(()=>{const els=jb.querySelectorAll(":scope > img");if(!els.length)return;els[idx].classList.remove("on");idx=(idx+1)%els.length;els[idx].classList.add("on");},Math.max(1,heroSecs)*1000);}
   const ph=artistPhoto(name);
-  jb.appendChild(headEl);headEl.innerHTML=(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<div><h2 style="margin:0">'+esc(name)+'</h2></div>';
+  jb.appendChild(headEl);headEl.innerHTML=(ph?'<img loading="lazy" decoding="async" src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<div><h2 style="margin:0">'+esc(name)+'</h2></div>';
   document.getElementById("artistFilmsTitle").textContent="🎬 Video "+name;
   const list=FILMS.filter(f=>f.artist===name);
   document.getElementById("artistFilms").innerHTML=list.map(card).join("")||'<p>Belum ada video.</p>';
@@ -454,7 +457,7 @@ function paintHomeArtists(){
     homeArtistOrder=[...names];
     for(let i=homeArtistOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[homeArtistOrder[i],homeArtistOrder[j]]=[homeArtistOrder[j],homeArtistOrder[i]];}
   }
-  document.getElementById("homeArtistGrid").innerHTML=homeArtistOrder.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b></div>';}).join("")||'<p>Belum ada artis.</p>';
+  document.getElementById("homeArtistGrid").innerHTML=homeArtistOrder.map(n=>{const ph=artistPhoto(n);return '<div class="artist-card" data-artist="'+esc(n)+'">'+(ph?'<img loading="lazy" decoding="async" src="'+ph+'" alt="">':'<div class="artist-ava">⭐</div>')+'<b>'+esc(n)+'</b></div>';}).join("")||'<p>Belum ada artis.</p>';
   document.querySelectorAll("#homeArtistGrid .artist-card").forEach(el=>el.onclick=()=>openArtist(el.dataset.artist));
   const btn=document.getElementById("lihatSemuaArtis");
   btn.style.display=names.length>6?"":"none";
@@ -572,7 +575,7 @@ async function putarHlBerikut(){
 function paintHero(){
   const imgs=manualSlides;
   const box=document.getElementById("heroSlides");
-  box.innerHTML=imgs.length?'<div class="hero-track">'+imgs.map(src=>'<img src="'+src+'" alt="">').join("")+'</div>':"";
+  box.innerHTML=imgs.length?'<div class="hero-track">'+imgs.map((src,i)=>'<img '+(i===0?'fetchpriority="high"':'loading="lazy"')+' decoding="async" src="'+src+'" alt="">').join("")+'</div>':"";
   heroCount=imgs.length;heroIdx=0;
   const dots=document.getElementById("heroDots");
   dots.innerHTML=imgs.length>1?imgs.map((_,i)=>'<button type="button" aria-label="Slide '+(i+1)+'" class="'+(i===0?"on":"")+'"></button>').join(""):"";
@@ -747,7 +750,7 @@ firebase.database().ref("rizzadultSite/ads").on("value",function(snap){
 var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).filter(function(x){return x.img;});
 total=items.length;box.style.display=(total&&currentView==="home")?"block":"none";
 document.getElementById("adSlides").innerHTML=items.map(function(x){
-var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:1920/600;object-fit:cover;display:block">';
+var img='<img loading="lazy" decoding="async" src="'+x.img+'" alt="" style="width:100%;aspect-ratio:1920/600;object-fit:cover;display:block">';
 return '<div style="flex:0 0 100%">'+(x.link?'<a href="'+x.link+'" target="_blank" rel="noopener">'+img+'</a>':img)+'</div>';}).join("");
 document.getElementById("adDots").innerHTML=items.map(function(){return '<span style="width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55)"></span>';}).join("");
 var desktop=window.innerWidth>760;
@@ -781,7 +784,7 @@ firebase.database().ref(path).on("value",function(snap){
 var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);}).filter(function(x){return x.img;});
 total=items.length;box.style.display=(total&&currentView==="home")?"block":"none";
 document.getElementById(slidesId).innerHTML=items.map(function(x){
-var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:1920/600;object-fit:cover;display:block">';
+var img='<img loading="lazy" decoding="async" src="'+x.img+'" alt="" style="width:100%;aspect-ratio:1920/600;object-fit:cover;display:block">';
 return '<div style="flex:0 0 100%">'+(x.link?'<a href="'+x.link+'" target="_blank" rel="noopener">'+img+'</a>':img)+'</div>';}).join("");
 document.getElementById(dotsId).innerHTML=items.map(function(){return '<span style="width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.55)"></span>';}).join("");
 var desktop=window.innerWidth>760;
@@ -829,7 +832,7 @@ var v=snap.val()||{};var items=Object.values(v).sort(function(a,b){return (a.cre
 var sec=document.getElementById("featuredOn");
 sec.style.display=(items.length&&currentView==="home")?"block":"none";
 document.getElementById("featuredLogos").innerHTML=(function(){
-function satu(x){var img='<img src="'+x.img+'" alt="" style="width:100%;aspect-ratio:170/48;object-fit:contain;display:block">';
+function satu(x){var img='<img loading="lazy" decoding="async" src="'+x.img+'" alt="" style="width:100%;aspect-ratio:170/48;object-fit:contain;display:block">';
 return x.link?'<a href="'+x.link+'" target="_blank" rel="noopener" class="featItem">'+img+'</a>':'<div class="featItem">'+img+'</div>';}
 var atas=items.slice(0,5).map(satu).join("");
 var bawah=items.slice(5).map(satu).join("");
