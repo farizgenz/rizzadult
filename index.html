@@ -570,7 +570,7 @@ async function putarHlBerikut(){
   preloadHlBerikutnya();
 }
 function paintHero(){
-  const imgs=manualSlides.length?manualSlides:FILMS.map(f=>f.poster).filter(Boolean);
+  const imgs=manualSlides;
   const box=document.getElementById("heroSlides");
   box.innerHTML=imgs.length?'<div class="hero-track">'+imgs.map(src=>'<img src="'+src+'" alt="">').join("")+'</div>':"";
   heroCount=imgs.length;heroIdx=0;
