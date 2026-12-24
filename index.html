@@ -123,7 +123,7 @@ header{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(18px) saturate(
 .hero-dots{display:flex;gap:7px;justify-content:center;margin:10px 0 2px}
 .hero-dots button{width:9px;height:9px;border-radius:999px;border:none;background:rgba(220,38,38,.4);cursor:pointer;padding:0;transition:all .3s}
 .hero-dots button.on{width:26px;background:#dc2626}
-@media(max-width:760px){.hero-dots{display:none!important}#hlJumbo{aspect-ratio:1920/600!important}}
+@media(max-width:760px){.hero-dots{display:none!important}#hlJumbo{aspect-ratio:1920/600!important}.hero-tonton{padding:6px 14px!important;font-size:.8rem!important;left:16px!important;bottom:14px!important}}
 @media(max-width:760px){.hero-arrow{display:none!important}}
 
 /* gerbang konfirmasi: warna tetap hitam-merah, liquid bergerak */
@@ -248,7 +248,7 @@ html,body{overflow-x:clip}
   <a href="#artis">⭐ Artis</a>
 </div></header>
 <main>
-  <div class="hero" id="heroBox"><div class="hero-slides" id="heroSlides"></div><button class="hero-arrow prev" id="heroPrev" type="button" aria-label="Slide sebelumnya">‹</button><button class="hero-arrow next" id="heroNext" type="button" aria-label="Slide berikutnya">›</button></div>
+  <div class="hero" id="heroBox"><div class="hero-slides" id="heroSlides"></div><button class="hero-arrow prev" id="heroPrev" type="button" aria-label="Slide sebelumnya">‹</button><button class="hero-arrow next" id="heroNext" type="button" aria-label="Slide berikutnya">›</button><a class="btn hero-tonton" href="#terbaru" style="position:absolute;left:clamp(20px,4vw,56px);bottom:34px;z-index:6">▶ Tonton Sekarang</a></div>
   <div class="hero-dots" id="heroDots"></div>
 
   <section id="allArtists" hidden>
@@ -273,7 +273,6 @@ html,body{overflow-x:clip}
   <div id="hlJumbo" hidden style="position:relative;width:100vw;margin:20px 0 20px calc(50% - 50vw);aspect-ratio:1920/700;overflow:hidden;background:#000">
     <video id="hlVideo" muted autoplay playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"></video>
     <div id="hlJudul" style="position:absolute;left:0;right:0;bottom:0;padding:36px 22px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-weight:800;font-size:clamp(1rem,2.6vw,1.6rem);pointer-events:none"></div>
-    <div id="hlDots" style="position:absolute;right:16px;bottom:16px;display:flex;gap:6px;z-index:5"></div>
   </div>
   <section id="recommended"><h2>Recommended For You</h2><div class="grid" id="gridRec"></div><div class="pager" id="pagerRec"></div></section>
   <div id="adJumbo">
@@ -538,15 +537,11 @@ function mulaiHlJumbo(){
   document.getElementById("hlJumbo").hidden=false;
   putarHlBerikut();
 }
-function paintHlDots(){
-  document.getElementById("hlDots").innerHTML=hlAntre.map((f,i)=>'<span style="width:'+(i===hlPos?"22px":"8px")+';height:8px;border-radius:999px;background:'+(i===hlPos?"#dc2626":"rgba(255,255,255,.45)")+';transition:all .3s"></span>').join("");
-}
 async function putarHlBerikut(){
   if(!hlAntre.length)return;
   const f=hlAntre[hlPos%hlAntre.length];
   const vid=document.getElementById("hlVideo");
   document.getElementById("hlJudul").textContent=f.title||"";
-  paintHlDots();
   let src=hlCache[f._id]||"";
   if(!src){
     try{
