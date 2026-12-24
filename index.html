@@ -272,7 +272,6 @@ html,body{overflow-x:clip}
   <section id="terbaru"><h2>Terbaru</h2><div class="grid" id="gridNew"></div><div class="pager" id="pagerNew"></div></section>
   <div id="hlJumbo" hidden style="position:relative;width:100vw;margin:36px 0 36px calc(50% - 50vw);aspect-ratio:1920/700;overflow:hidden;background:#000">
     <video id="hlVideo" muted autoplay playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center"></video>
-    <video id="hlVideo2" muted playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0"></video>
     <div id="hlJudul" style="position:absolute;left:0;right:0;bottom:0;padding:36px 22px 16px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-weight:800;font-size:clamp(1rem,2.6vw,1.6rem);pointer-events:none"></div>
   </div>
   <section id="recommended"><h2>Recommended For You</h2><div class="grid" id="gridRec"></div><div class="pager" id="pagerRec"></div></section>
@@ -538,7 +537,6 @@ function mulaiHlJumbo(){
   document.getElementById("hlJumbo").hidden=false;
   putarHlBerikut();
 }
-let hlAktif=0;
 async function ambilSrcHl(f){
   if(hlCache[f._id])return hlCache[f._id];
   try{
@@ -548,33 +546,28 @@ async function ambilSrcHl(f){
     return src;
   }catch(e){return "";}
 }
-async function siapkanHlBerikutnya(){
+function preloadHlBerikutnya(){
   if(hlAntre.length<2)return;
   const f=hlAntre[(hlPos+1)%hlAntre.length];
-  const src=await ambilSrcHl(f);
-  if(!src)return;
-  const vid=document.getElementById(hlAktif===0?"hlVideo2":"hlVideo");
-  if(vid.dataset.fid!==f._id){vid.src=src;vid.dataset.fid=f._id;vid.load();}
+  ambilSrcHl(f).then(src=>{
+    if(!src)return;
+    if(!window._hlPreload){window._hlPreload=document.createElement("video");window._hlPreload.muted=true;window._hlPreload.preload="auto";}
+    if(window._hlPreload.dataset.fid!==f._id){window._hlPreload.src=src;window._hlPreload.dataset.fid=f._id;window._hlPreload.load();}
+  });
 }
 async function putarHlBerikut(){
   if(!hlAntre.length)return;
   const f=hlAntre[hlPos%hlAntre.length];
-  const vid=document.getElementById(hlAktif===0?"hlVideo":"hlVideo2");
+  const vid=document.getElementById("hlVideo");
   document.getElementById("hlJudul").textContent=f.title||"";
   const src=await ambilSrcHl(f);
   if(!src){hlPos=(hlPos+1)%hlAntre.length;putarHlBerikut();return;}
-  if(vid.dataset.fid!==f._id){vid.src=src;vid.dataset.fid=f._id;}
-  vid.muted=true;vid.style.opacity="1";vid.style.zIndex="2";
-  const lain=document.getElementById(hlAktif===0?"hlVideo2":"hlVideo");
-  lain.style.zIndex="1";
-  vid.onended=()=>{
-    hlPos=(hlPos+1)%hlAntre.length;hlAktif=hlAktif===0?1:0;
-    putarHlBerikut();
-    setTimeout(()=>{lain.pause();lain.style.opacity="0";},120);
-  };
+  vid.onended=()=>{hlPos=(hlPos+1)%hlAntre.length;putarHlBerikut();};
   vid.onerror=()=>{hlPos=(hlPos+1)%hlAntre.length;putarHlBerikut();};
+  if(vid.dataset.fid!==f._id){vid.src=src;vid.dataset.fid=f._id;}
+  vid.muted=true;
   const pr=vid.play();if(pr&&pr.catch)pr.catch(()=>{});
-  siapkanHlBerikutnya();
+  preloadHlBerikutnya();
 }
 function paintHero(){
   const imgs=manualSlides.length?manualSlides:FILMS.map(f=>f.poster).filter(Boolean);
