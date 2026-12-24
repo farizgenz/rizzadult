@@ -200,7 +200,8 @@ section{content-visibility:auto;contain-intrinsic-size:auto 600px}#artistPage,#a
 #artistHlJumbo{aspect-ratio:1920/600!important}
 #artistHlVideo,#artistHlJudul{display:none!important}
 #artistFotoJumbo{display:grid;grid-template-columns:repeat(3,1fr);position:absolute;inset:0}
-#artistFotoJumbo .foto-sel{position:relative;overflow:hidden}
+#artistFotoJumbo .foto-sel{position:relative;overflow:hidden;border-radius:0!important}
+#artistFotoJumbo,#artistFotoJumbo img{border-radius:0!important}
 #artistFotoJumbo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 #artistFotoJumbo img.on{opacity:1}
 #artistFotoJumbo img.tr-fade{transition:opacity 1.2s ease}
@@ -468,7 +469,9 @@ function paintFotoArtisJumbo(){
     if(currentView!=="artis"){clearInterval(fotoArtisTimer);return;}
     const sel=wrap.querySelector('[data-sel="'+(giliran%3)+'"]');giliran++;
     if(!sel)return;
-    const pilihan=acak[Math.floor(Math.random()*acak.length)];
+    const tampil=[...wrap.querySelectorAll(".foto-nama")].map((el,i)=>i===(giliran-1)%3?null:el.textContent).filter(Boolean);
+    const kandidat=acak.filter(x=>!tampil.includes(x.nama));
+    const pilihan=kandidat[Math.floor(Math.random()*kandidat.length)]||acak[0];
     const lama=sel.querySelector("img");
     const baru=document.createElement("img");
     baru.className=transisi[Math.floor(Math.random()*transisi.length)];
