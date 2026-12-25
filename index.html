@@ -559,8 +559,26 @@ document.querySelectorAll('a[href="#kategori"]').forEach(a=>a.addEventListener("
 function filmsFrom(v){return Object.entries(v||{}).map(([id,f])=>Object.assign({_id:id},f)).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}
 function bindCards(){document.querySelectorAll(".card").forEach(el=>el.onclick=()=>{openPlayer(el);});}
 const hlCache={};let playerSeq=0;
-function playVideo(vid){const scr=document.getElementById("playerScreen");if(vid&&(/^(data:video\/)/i.test(vid)||/\.(mp4|webm|mov)(\?|$)/i.test(vid))){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}else if(vid){scr.innerHTML='<iframe src="'+vid+'" allowfullscreen style="width:100%;height:100%;border:0;border-radius:18px;background:#000"></iframe>';scr.style.padding="0";}else{scr.innerHTML='<div style="font-size:3rem">▶</div><div>Pemutar film — konten video akan tampil di sini setelah diupload admin.</div>';scr.style.padding="20px";}}
-function openPlayer(el){document.getElementById("playerTitle").textContent=el.dataset.title;document.getElementById("playerMeta").textContent=el.dataset.meta;document.getElementById("player").style.display="flex";const seq=++playerSeq;const f=FILMS.find(x=>x._id===el.dataset.id)||{};if(f.video){playVideo(f.video);return;}if(f.highlight&&f._id){if(hlCache[f._id]){playVideo(hlCache[f._id]);return;}const scr=document.getElementById("playerScreen");scr.innerHTML='<div style="font-size:3rem">⏳</div><div>Memuat highlight…</div>';scr.style.padding="20px";try{firebase.database().ref("rizzadultSite/highlights/"+f._id).once("value").then(snap=>{const v=snap.val();const vid=v&&v.video?v.video:"";if(vid)hlCache[f._id]=vid;if(seq===playerSeq)playVideo(vid);}).catch(()=>{if(seq===playerSeq)playVideo("");});}catch(e){playVideo("");}return;}playVideo("");}
+const _blobCache={};
+async function srcVideoRepo(src){
+  if(!src||!/\.txt(\?|$)/i.test(src))return src;
+  if(_blobCache[src])return _blobCache[src];
+  try{
+    const idx=await (await fetch(src)).text();
+    const bagian=idx.trim().split(/\s+/).filter(Boolean);
+    let b64="";
+    if(bagian.length&&bagian.every(x=>/\.txt$/i.test(x))){
+      const base=src.slice(0,src.lastIndexOf("/")+1);
+      for(const b of bagian)b64+=(await (await fetch(base+b)).text()).trim();
+    }else b64=idx.trim();
+    const bin=atob(b64);const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));
+    _blobCache[src]=url;return url;
+  }catch(e){return "";}
+}
+function playVideo(vid){const scr=document.getElementById("playerScreen");if(vid&&(/^(data:video\/|blob:)/i.test(vid)||/\.(mp4|webm|mov)(\?|$)/i.test(vid))){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}else if(vid){scr.innerHTML='<iframe src="'+vid+'" allowfullscreen style="width:100%;height:100%;border:0;border-radius:18px;background:#000"></iframe>';scr.style.padding="0";}else{scr.innerHTML='<div style="font-size:3rem">▶</div><div>Pemutar film — konten video akan tampil di sini setelah diupload admin.</div>';scr.style.padding="20px";}}
+function openPlayer(el){document.getElementById("playerTitle").textContent=el.dataset.title;document.getElementById("playerMeta").textContent=el.dataset.meta;document.getElementById("player").style.display="flex";const seq=++playerSeq;const f=FILMS.find(x=>x._id===el.dataset.id)||{};if(f.video){playVideo(f.video);return;}if(f.highlight&&f._id){if(hlCache[f._id]){playVideo(hlCache[f._id]);return;}const scr=document.getElementById("playerScreen");scr.innerHTML='<div style="font-size:3rem">⏳</div><div>Memuat highlight…</div>';scr.style.padding="20px";try{firebase.database().ref("rizzadultSite/highlights/"+f._id).once("value").then(snap=>{const v=snap.val();const vid=v&&v.video?v.video:"";srcVideoRepo(vid).then(u=>{if(u)hlCache[f._id]=u;if(seq===playerSeq)playVideo(u);});}).catch(()=>{if(seq===playerSeq)playVideo("");});}catch(e){playVideo("");}return;}playVideo("");}
 
 let homeArtistOrder=null;
 function paintHomeArtists(){
@@ -674,7 +692,8 @@ async function ambilSrcHl(f){
   if(hlCache[f._id])return hlCache[f._id];
   try{
     const snap=await firebase.database().ref("rizzadultSite/highlights/"+f._id).once("value");
-    const v=snap.val();const src=v&&v.video?v.video:"";
+    const v=snap.val();const mentah=v&&v.video?v.video:"";
+    const src=await srcVideoRepo(mentah);
     if(src)hlCache[f._id]=src;
     return src;
   }catch(e){return "";}
@@ -927,7 +946,7 @@ if(total>1)timer=setInterval(function(){go(idx+1);},5000);
 pasangIklan("adJumbo2","adSlides2","adPrev2","adNext2","adDots2","rizzadultSite/ads2");
 function mainkan(card){var v=card.querySelector(".hoverPlay");
 if(!v&&card.dataset.id&&!card.dataset.hlLoading){card.dataset.hlLoading="1";
-firebase.database().ref("rizzadultSite/highlights/"+card.dataset.id).once("value").then(function(snap){var val=snap.val();if(val&&val.video){var nv=document.createElement("video");nv.className="hoverPlay";nv.src=val.video;nv.muted=true;nv.loop=true;nv.playsInline=true;nv.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none";var th=card.querySelector(".thumb");if(th){th.insertBefore(nv,th.querySelector(".play"));if(card.matches(":hover"))mainkan(card);}}}).catch(function(){});return;}
+firebase.database().ref("rizzadultSite/highlights/"+card.dataset.id).once("value").then(function(snap){var val=snap.val();if(val&&val.video){srcVideoRepo(val.video).then(function(u){if(!u)return;var nv=document.createElement("video");nv.className="hoverPlay";nv.src=u;nv.muted=true;nv.loop=true;nv.playsInline=true;nv.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none";var th=card.querySelector(".thumb");if(th){th.insertBefore(nv,th.querySelector(".play"));if(card.matches(":hover"))mainkan(card);}});}}).catch(function(){});return;}
 if(!v)return;v.style.opacity="1";var p=v.play();if(p)p.catch(function(){});}
 function berhenti(card){var v=card.querySelector(".hoverPlay");if(!v)return;v.pause();v.style.opacity="0";}
 document.addEventListener("mouseover",function(e){var c=e.target.closest(".card");if(c)mainkan(c);});
