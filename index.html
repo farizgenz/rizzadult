@@ -35,7 +35,9 @@ section h2{margin:26px 0 14px;font-size:1.35rem}
 .card{background:rgba(59,5,24,.55);border:1px solid rgba(244,114,182,.3);border-radius:16px;overflow:hidden;backdrop-filter:blur(12px);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
 .card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(225,29,72,.4)}
 .thumb{position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:2.6rem}
-.thumb .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:6px}
+.thumb .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:6px;z-index:3}
+.thumb{overflow:hidden}
+.new-ribbon{position:absolute;top:16px;right:-42px;width:140px;transform:rotate(45deg);background:linear-gradient(90deg,#b91c1c,#dc2626,#ef4444);color:#fff;font-size:.8rem;font-weight:900;letter-spacing:.22em;text-align:center;padding:5px 0 5px .22em;box-shadow:0 4px 14px rgba(0,0,0,.55);z-index:4;pointer-events:none}
 .thumb .play{box-shadow:none!important;width:54px;height:54px;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.2rem;box-shadow:none}
 .meta{padding:12px 14px}
 .meta h3{margin:0 0 6px;font-size:1rem;line-height:1.35}
@@ -388,13 +390,33 @@ function paintCats(){if(!CATS.includes(cat))cat="Semua";
   chips.innerHTML=CATS.map(c=>'<button type="button" data-cat="'+esc(c)+'" class="'+(c===cat?"on":"")+'">'+esc(c)+'</button>').join("");
   chips.querySelectorAll("button").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;chips.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render();document.getElementById("terbaru").scrollIntoView({behavior:"smooth"});});}
 paintCats();
-document.getElementById("searchInput").addEventListener("input",e=>{query=e.target.value.toLowerCase();render();});
+/* searchKeTerbaru: mulai mengetik langsung ke bagian Terbaru, scroll sekali saja */
+let searchSudahScroll=false;
+document.getElementById("searchInput").addEventListener("input",e=>{
+  query=e.target.value.toLowerCase();
+  if(!query.trim()){searchSudahScroll=false;render();return;}
+  try{pageState.New=1;}catch(err){}
+  render();
+  if(!searchSudahScroll||currentView!=="home"){
+    searchSudahScroll=true;
+    if(currentView!=="home")showHome(false,true);
+    requestAnimationFrame(()=>{const el=document.getElementById("terbaru");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});});
+  }
+});
 function esc(x){return String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");}
+/* logoNewHariIni: NEW hanya bila tanggal upload (createdAt) = hari ini waktu pengunjung */
+function filmBaruHariIni(f){
+  let ts=Number(f&&f.createdAt);
+  if(!ts||!isFinite(ts))return false;
+  if(ts<100000000000)ts*=1000;
+  const d=new Date(ts),n=new Date();
+  return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();
+}
 function card(f){
   const thumb=f.poster?'<img loading="lazy" decoding="async" src="'+f.poster+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'';
   const prev=(f.video&&(/^(data:video\/)/i.test(f.video)||/\.(mp4|webm|mov)(\?|$)/i.test(f.video)))?'<video class="hoverPlay" src="'+esc(f.video)+'" muted loop playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none"></video>':'';
   return '<article class="card" data-id="'+esc(f._id||"")+'" data-title="'+esc(f.t)+'" data-meta="'+esc(f.c)+' · '+esc(f.d)+' · '+esc(f.v||"0")+' ditonton">'
-  +'<div class="thumb" style="background:'+(f.g||"linear-gradient(135deg,#9f1239,#f43f5e)")+'">'+thumb+prev+'<div class="play" style="position:relative">▶</div><span class="dur">'+esc(f.d)+'</span></div>'
+  +'<div class="thumb" style="background:'+(f.g||"linear-gradient(135deg,#9f1239,#f43f5e)")+'">'+thumb+prev+'<div class="play" style="position:relative">▶</div><span class="dur">'+esc(f.d)+'</span>'+(filmBaruHariIni(f)?'<span class="new-ribbon" aria-label="Video baru hari ini">NEW</span>':'')+'</div>'
   +'<div class="meta"><h3>'+esc(f.t)+'</h3><p>'+(f.artist?esc(f.artist)+' · ':'')+esc(f.c)+' · '+esc(f.v||"0")+' ditonton</p></div></article>';
 }
 
@@ -458,7 +480,7 @@ if(pendingRoute&&pendingRoute.includes("/artis")){
     if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}
   });
 }
-function showHome(noRoute){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","artisSlideWrap","terbaru","hlJumbo","recommended","populer","homeArtists"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});const adBox=document.getElementById("adJumbo");if(adBox)adBox.style.display=document.getElementById("adSlides").children.length?"block":"none";const adBox2=document.getElementById("adJumbo2");if(adBox2)adBox2.style.display=document.getElementById("adSlides2").children.length?"block":"none";const feat=document.getElementById("featuredOn");if(feat)feat.style.display=document.getElementById("featuredLogos").children.length?"block":"none";clearInterval(artistJumboTimer);window.scrollTo({top:0,behavior:"smooth"});}
+function showHome(noRoute,noScroll){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","artisSlideWrap","terbaru","hlJumbo","recommended","populer","homeArtists"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});const adBox=document.getElementById("adJumbo");if(adBox)adBox.style.display=document.getElementById("adSlides").children.length?"block":"none";const adBox2=document.getElementById("adJumbo2");if(adBox2)adBox2.style.display=document.getElementById("adSlides2").children.length?"block":"none";const feat=document.getElementById("featuredOn");if(feat)feat.style.display=document.getElementById("featuredLogos").children.length?"block":"none";clearInterval(artistJumboTimer);if(!noScroll)window.scrollTo({top:0,behavior:"smooth"});}
 function hideHome(){["heroBox","heroDots","artis","artisChips","artisSlideWrap","terbaru","hlJumbo","recommended","adJumbo","populer","homeArtists","adJumbo2","featuredOn"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
 function openAllArtists(noRoute,noScroll){currentView="artis";currentArtist=null;if(!noRoute)setRoute("/artis");
   hideHome();document.getElementById("artistPage").hidden=true;
