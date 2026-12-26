@@ -259,6 +259,36 @@ html.wv section{content-visibility:visible!important}
 
 }
 </style>
+<style id="reelsCss">
+/* reelsShortsVt: carousel vertikal 9:16 di bawah jumbotron utama */
+#reelsHome{margin-top:6px}
+.reels-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 12px}
+.reels-head h2{margin:0;font-size:1.35rem}
+.reels-wrap{position:relative}
+.reels-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.reels-track::-webkit-scrollbar{display:none}
+.reel-card{position:relative;flex:0 0 calc((100% - 42px)/4);aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#450a0a,#9f1239 55%,#ea580c);border:1px solid rgba(220,38,38,.45);cursor:pointer;scroll-snap-align:start;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.reel-card video,.reel-card img.reel-poster,.reel-card iframe.reel-embed{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;display:block}
+.reel-card iframe.reel-embed{pointer-events:none;background:#000}
+.reel-judul{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:34px 12px 12px;background:linear-gradient(transparent,rgba(0,0,0,.88));color:#fff;font-weight:800;font-size:.95rem;line-height:1.3;pointer-events:none}
+.reel-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:54px;height:54px;border-radius:50%;background:rgba(220,38,38,.92);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.15rem;box-shadow:0 8px 22px rgba(0,0,0,.55);pointer-events:none;transition:opacity .25s}
+.reel-card.sedang-play .reel-play{opacity:0}
+.reels-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.6);color:#fff;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.reels-arrow.prev{left:-8px}.reels-arrow.next{right:-8px}
+.reels-arrow:disabled{opacity:.3;cursor:default}
+.reels-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.reels-grid .reel-card{flex:none;width:100%}
+.player-box.reels-mode{width:min(430px,100%)}
+.player-box.reels-mode .player-screen{aspect-ratio:9/16;max-height:70dvh;margin:0 auto}
+.reels-nav{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.reels-nav button{border:1.5px solid rgba(220,38,38,.65);background:rgba(0,0,0,.5);color:#fff;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:760px){
+ .reel-card{flex-basis:calc((100% - 14px)/2)}
+ .reels-grid{grid-template-columns:repeat(2,1fr)}
+ .reels-arrow{display:none!important}
+ .reels-head h2{font-size:1.15rem}
+}
+</style>
 </head>
 <body><div class="bg-anim"></div>
 <div class="age-gate" id="passGate" style="z-index:300"><div class="age-box">
@@ -287,6 +317,7 @@ html.wv section{content-visibility:visible!important}
   <nav>
     <a href="#" class="active">Beranda</a>
     <a href="#terbaru">Terbaru</a>
+    <a href="#reels">Reels</a>
     <a href="#populer">Populer</a>
     <a href="#kategori">Kategori</a>
     <a href="#artis">Artis</a>
@@ -301,10 +332,19 @@ html.wv section{content-visibility:visible!important}
 <div class="mobile-menu" id="mobileMenu">
   <a href="#">🏠 Beranda</a>
   <a href="#artis">⭐ Artis</a>
+  <a href="#reels">📱 Reels</a>
 </div></header>
 <main>
   <div class="hero" id="heroBox"><div class="hero-slides" id="heroSlides"></div><button class="hero-arrow prev" id="heroPrev" type="button" aria-label="Slide sebelumnya">‹</button><button class="hero-arrow next" id="heroNext" type="button" aria-label="Slide berikutnya">›</button><a class="btn hero-tonton" href="#terbaru" style="position:absolute;left:clamp(20px,4vw,56px);bottom:34px;z-index:6">▶ Tonton Sekarang</a></div>
   <div class="hero-dots" id="heroDots"></div>
+  <section id="reelsHome" hidden>
+    <div class="reels-head"><h2>📱 Reels/Shorts/VT</h2><button class="btn" id="reelsLihatSemua" type="button" hidden style="border-radius:0;padding:9px 18px;font-size:.9rem">Lihat Semua</button></div>
+    <div class="reels-wrap">
+      <button class="reels-arrow prev" id="reelsPrev" type="button" aria-label="Reels sebelumnya">‹</button>
+      <div class="reels-track" id="reelsTrack"></div>
+      <button class="reels-arrow next" id="reelsNext" type="button" aria-label="Reels berikutnya">›</button>
+    </div>
+  </section>
 
   <section id="allArtists" hidden>
     <div id="artistFotoBox" style="position:relative;width:100vw;margin-left:calc(50% - 50vw);aspect-ratio:1920/600;overflow:hidden;background:#000"><div id="artistFotoJumbo"></div></div>
@@ -322,6 +362,11 @@ html.wv section{content-visibility:visible!important}
     <div class="artist-head" id="artistHead"></div>
     <h2 id="artistFilmsTitle">🎬 Video</h2>
     <div class="grid" id="artistFilms"></div>
+  </section>
+  <section id="reelsPage" hidden>
+    <h2 style="margin:16px 0 4px">📱 Reels/Shorts/VT</h2>
+    <p style="color:#f9a8d4;margin:0 0 16px">Klik reels untuk memutar besar. Di PC/laptop, arahkan kursor ke kartu untuk pratinjau otomatis.</p>
+    <div class="reels-grid" id="reelsGrid"></div>
   </section>
   <h2 id="artis" style="margin:18px 0 4px;font-size:1.15rem">Kategori Artis</h2>
   <div class="artisSlideWrap" id="artisSlideWrap" style="position:relative">
@@ -365,6 +410,7 @@ html.wv section{content-visibility:visible!important}
 <div class="player" id="player"><div class="player-box" style="position:relative">
   <div class="player-screen" id="playerScreen"><div style="font-size:3rem">▶</div><div id="playerNote">Pemutar film — konten video akan tampil di sini setelah diupload admin.</div></div>
   <h3 id="playerTitle"></h3><p id="playerMeta"></p>
+  <div class="reels-nav" id="reelsNav" hidden><button id="reelsPlayerPrev" type="button">‹ Sebelumnya</button><button id="reelsPlayerNext" type="button">Berikutnya ›</button></div>
   <button id="btnGantiSumber" type="button" hidden style="margin-top:10px;border:1.5px solid rgba(244,114,182,.6);background:rgba(0,0,0,.5);color:#fff;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer">🔄 Video kosong? Ganti sumber</button>
   <button id="playerClose" type="button" aria-label="Tutup" style="position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;z-index:5">✕</button>
 </div></div>
@@ -433,6 +479,7 @@ let pendingRoute=null,routeReady=false,currentArtist=null,currentView="home";
 function setRoute(path){const url=BASE_PATH+path;if(location.pathname!==url)history.pushState({}, "", url);}
 function applyRoute(path){
   const parts=path.replace(/^\/+|\/+$/g,"").split("/").filter(Boolean);
+  if(parts.includes("reels")){if(window.openReelsPage)openReelsPage(true);return;}
   const idx=parts.indexOf("artis");
   if(idx===-1){showHome();return;}
   const slug=parts[idx+1];
@@ -464,7 +511,7 @@ window.addEventListener("popstate",()=>applyRoute(location.pathname));
 (function initRoute(){
   const q=new URLSearchParams(location.search).get("route");
   if(q){history.replaceState({},"",BASE_PATH+q);pendingRoute=q;}
-  else if(location.pathname.includes("/artis"))pendingRoute=location.pathname;
+  else if(location.pathname.includes("/artis")||location.pathname.includes("/reels"))pendingRoute=location.pathname;
 })();
 
 /* muat data artis+film secepatnya saat refresh langsung ke halaman artis */
@@ -480,8 +527,8 @@ if(pendingRoute&&pendingRoute.includes("/artis")){
     if(pendingRoute){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}
   });
 }
-function showHome(noRoute,noScroll){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","artis","artisChips","artisSlideWrap","terbaru","hlJumbo","recommended","populer","homeArtists"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});const adBox=document.getElementById("adJumbo");if(adBox)adBox.style.display=document.getElementById("adSlides").children.length?"block":"none";const adBox2=document.getElementById("adJumbo2");if(adBox2)adBox2.style.display=document.getElementById("adSlides2").children.length?"block":"none";const feat=document.getElementById("featuredOn");if(feat)feat.style.display=document.getElementById("featuredLogos").children.length?"block":"none";clearInterval(artistJumboTimer);if(!noScroll)window.scrollTo({top:0,behavior:"smooth"});}
-function hideHome(){["heroBox","heroDots","artis","artisChips","artisSlideWrap","terbaru","hlJumbo","recommended","adJumbo","populer","homeArtists","adJumbo2","featuredOn"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
+function showHome(noRoute,noScroll){currentView="home";currentArtist=null;if(!noRoute)setRoute("/");["allArtists","artistPage","reelsPage"].forEach(id=>document.getElementById(id).hidden=true);["heroBox","heroDots","reelsHome","artis","artisChips","artisSlideWrap","terbaru","hlJumbo","recommended","populer","homeArtists"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="";});const adBox=document.getElementById("adJumbo");if(adBox)adBox.style.display=document.getElementById("adSlides").children.length?"block":"none";const adBox2=document.getElementById("adJumbo2");if(adBox2)adBox2.style.display=document.getElementById("adSlides2").children.length?"block":"none";const feat=document.getElementById("featuredOn");if(feat)feat.style.display=document.getElementById("featuredLogos").children.length?"block":"none";clearInterval(artistJumboTimer);if(window.reelsSyncHome)reelsSyncHome();if(!noScroll)window.scrollTo({top:0,behavior:"smooth"});}
+function hideHome(){["heroBox","heroDots","reelsHome","reelsPage","artis","artisChips","artisSlideWrap","terbaru","hlJumbo","recommended","adJumbo","populer","homeArtists","adJumbo2","featuredOn"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});}
 function openAllArtists(noRoute,noScroll){currentView="artis";currentArtist=null;if(!noRoute)setRoute("/artis");
   hideHome();document.getElementById("artistPage").hidden=true;
   const sec=document.getElementById("allArtists");sec.hidden=false;
@@ -649,7 +696,7 @@ let sumberEmbed=[],sumberIdx=0;
 function tampilGantiSumber(){const b=document.getElementById("btnGantiSumber");if(b)b.hidden=sumberEmbed.length<2;}
 function playEmbed(url){const scr=document.getElementById("playerScreen");scr.innerHTML='<iframe src="'+url.replace(/"/g,"&quot;")+'" title="Video" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#000"></iframe>';scr.style.padding="0";}
 function playVideo(vid){sumberEmbed=[];tampilGantiSumber();const scr=document.getElementById("playerScreen");if(vid&&(/^(data:video\/|blob:)/i.test(vid)||/\.(mp4|webm|mov)(\?|$)/i.test(vid))){scr.innerHTML='<video src="'+vid+'" controls autoplay style="width:100%;height:100%;border-radius:18px;background:#000"></video>';scr.style.padding="0";}else if(vid&&embedUrlRizz(vid)){playEmbed(embedUrlRizz(vid));}else{scr.innerHTML='<div style="font-size:3rem">▶</div><div>Pemutar film — konten video akan tampil di sini setelah diupload admin.</div>';scr.style.padding="20px";}}
-function openPlayer(el){document.getElementById("playerTitle").textContent=el.dataset.title;document.getElementById("playerMeta").textContent=el.dataset.meta;document.getElementById("player").style.display="flex";const seq=++playerSeq;const f=FILMS.find(x=>x._id===el.dataset.id)||{};sumberEmbed=[f.embed,f.embed2,f.embed3].map(x=>x?embedUrlRizz(x):"").filter(Boolean);sumberIdx=0;tampilGantiSumber();if(sumberEmbed.length){playEmbed(sumberEmbed[0]);return;}if(f.video){playVideo(f.video);return;}if(f.highlight&&f._id){if(hlCache[f._id]){playVideo(hlCache[f._id]);return;}const scr=document.getElementById("playerScreen");scr.innerHTML='<div style="font-size:3rem">⏳</div><div>Memuat highlight…</div>';scr.style.padding="20px";try{firebase.database().ref("rizzadultSite/highlights/"+f._id).once("value").then(snap=>{const v=snap.val();const vid=v&&v.video?v.video:"";srcVideoRepo(vid).then(u=>{if(u)hlCache[f._id]=u;if(seq===playerSeq)playVideo(u);});}).catch(()=>{if(seq===playerSeq)playVideo("");});}catch(e){playVideo("");}return;}playVideo("");}
+function openPlayer(el){if(window.reelsPlayerReset)reelsPlayerReset();document.getElementById("playerTitle").textContent=el.dataset.title;document.getElementById("playerMeta").textContent=el.dataset.meta;document.getElementById("player").style.display="flex";const seq=++playerSeq;const f=FILMS.find(x=>x._id===el.dataset.id)||{};sumberEmbed=[f.embed,f.embed2,f.embed3].map(x=>x?embedUrlRizz(x):"").filter(Boolean);sumberIdx=0;tampilGantiSumber();if(sumberEmbed.length){playEmbed(sumberEmbed[0]);return;}if(f.video){playVideo(f.video);return;}if(f.highlight&&f._id){if(hlCache[f._id]){playVideo(hlCache[f._id]);return;}const scr=document.getElementById("playerScreen");scr.innerHTML='<div style="font-size:3rem">⏳</div><div>Memuat highlight…</div>';scr.style.padding="20px";try{firebase.database().ref("rizzadultSite/highlights/"+f._id).once("value").then(snap=>{const v=snap.val();const vid=v&&v.video?v.video:"";srcVideoRepo(vid).then(u=>{if(u)hlCache[f._id]=u;if(seq===playerSeq)playVideo(u);});}).catch(()=>{if(seq===playerSeq)playVideo("");});}catch(e){playVideo("");}return;}playVideo("");}
 
 let homeArtistOrder=null;
 function paintHomeArtists(){
@@ -832,7 +879,7 @@ firebase.database().ref("rizzadultSite/ageSecs").on("value",snap=>{const v=Numbe
   firebase.database().ref("rizzadultSite/jumboSlides").on("value",snap=>{const v=snap.val();manualSlides=v?Object.values(v).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(x=>x.img).filter(Boolean):[];paintHero();});
 }catch(e){}
 document.getElementById("btnGantiSumber").onclick=function(){if(sumberEmbed.length<2)return;sumberIdx=(sumberIdx+1)%sumberEmbed.length;playEmbed(sumberEmbed[sumberIdx]);};
-function closePlayer(){playerSeq++;sumberEmbed=[];tampilGantiSumber();document.getElementById("player").style.display="none";document.getElementById("playerScreen").innerHTML="";}
+function closePlayer(){if(window.reelsPlayerReset)reelsPlayerReset();playerSeq++;sumberEmbed=[];tampilGantiSumber();document.getElementById("player").style.display="none";document.getElementById("playerScreen").innerHTML="";}
 document.getElementById("playerClose").onclick=closePlayer;
 document.getElementById("player").addEventListener("click",e=>{if(e.target.id==="player")closePlayer();});
 const gate=document.getElementById("ageGate");
@@ -911,6 +958,7 @@ setInterval(scan,1500);
 function setMenuAktif(hash){
 var target=hash||"#";
 if(target==="#artis"||location.pathname.indexOf("/artis")>-1)target="#artis";
+if(target==="#reels"||location.pathname.indexOf("/reels")>-1)target="#reels";
 document.querySelectorAll("header nav a, .mobile-menu a").forEach(function(a){
 var h=a.getAttribute("href");
 a.classList.toggle("active",h===target||(target==="#"&&h==="#"));
@@ -1070,6 +1118,193 @@ return '<div class="featRow featRow5">'+atas+'</div>'+(bawah?'<div class="featRo
   document.body.classList.toggle("belumMasuk",!masuk);
  }
  cek();setInterval(cek,400);
+})();
+</script>
+
+<script id="reelsShortsVtJs">
+/* reelsShortsVt: Reels/Shorts/VT di bawah jumbotron utama + page /reels */
+(function(){
+let REELS=[],reelsIdx=0,playingCard=null;
+const track=document.getElementById("reelsTrack"),grid=document.getElementById("reelsGrid"),
+      secHome=document.getElementById("reelsHome"),secPage=document.getElementById("reelsPage");
+if(!track||!grid||!secHome||!secPage)return;
+function boleh(){return sessionStorage.getItem("rizzPass")==="1"&&sessionStorage.getItem("rizzAdult18")==="1";}
+function isDirect(u){return /\.(mp4|webm|mov)(\?|#|$)/i.test(String(u||""));}
+function embedOf(r){if(r.embed)return embedUrlRizz(r.embed)||"";if(r.link&&!isDirect(r.link))return embedUrlRizz(r.link)||"";return "";}
+function posterOf(r){
+  if(r.poster)return r.poster;
+  const e=embedOf(r),m=e.match(/youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]+)/);
+  return m?"https://i.ytimg.com/vi/"+m[1]+"/hqdefault.jpg":"";
+}
+function embedAuto(url,muted){
+  const sep=url.includes("?")?"&":"?";
+  let extra="autoplay=1";
+  if(/youtube-nocookie\.com/.test(url))extra+="&playsinline=1"+(muted?"&mute=1":"");
+  else if(/player\.vimeo\.com/.test(url))extra+=(muted?"&muted=1":"");
+  else if(/dailymotion\.com/.test(url))extra+=(muted?"&mute=1":"");
+  return url+sep+extra;
+}
+function cardHtml(r,i){
+  const poster=posterOf(r),direct=r.link&&isDirect(r.link)?r.link:"";
+  let media="";
+  if(direct)media='<video src="'+esc(direct)+'" muted loop playsinline preload="metadata"'+(poster?' poster="'+esc(poster)+'"':"")+'></video>';
+  else if(poster)media='<img class="reel-poster" loading="lazy" decoding="async" src="'+esc(poster)+'" alt="">';
+  return '<article class="reel-card" data-reel-idx="'+i+'" title="'+esc(r.t||"Reels")+'">'+media
+    +'<div class="reel-play">▶</div>'
+    +(filmBaruHariIni(r)?'<span class="new-ribbon" aria-label="Reels baru hari ini">NEW</span>':"")
+    +'<div class="reel-judul">'+esc(r.t||"Reels")+'</div></article>';
+}
+function stopCard(card){
+  if(!card)return;
+  const v=card.querySelector("video");if(v)v.pause();
+  const f=card.querySelector("iframe.reel-embed");if(f)f.remove();
+  card.classList.remove("sedang-play");
+  if(playingCard===card)playingCard=null;
+}
+function stopAll(){document.querySelectorAll(".reel-card.sedang-play").forEach(stopCard);playingCard=null;}
+function playCard(card){
+  if(!card||!boleh())return;
+  if(document.getElementById("player").style.display==="flex")return;
+  if(playingCard&&playingCard!==card)stopCard(playingCard);
+  const r=REELS[Number(card.dataset.reelIdx)];if(!r)return;
+  const v=card.querySelector("video");
+  if(v){card.classList.add("sedang-play");playingCard=card;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});return;}
+  const e=embedOf(r);
+  if(e){
+    if(!card.querySelector("iframe.reel-embed")){
+      const f=document.createElement("iframe");
+      f.className="reel-embed";f.src=embedAuto(e,true);f.title=r.t||"Reels";
+      f.setAttribute("allow","accelerometer; autoplay; encrypted-media; picture-in-picture");
+      f.setAttribute("allowfullscreen","");
+      card.insertBefore(f,card.querySelector(".reel-play"));
+    }
+    card.classList.add("sedang-play");playingCard=card;
+  }
+}
+function panahUpdate(){
+  const prev=document.getElementById("reelsPrev"),next=document.getElementById("reelsNext");
+  const bisa=track.scrollWidth>track.clientWidth+8;
+  prev.style.display=next.style.display=bisa?"":"none";
+  prev.disabled=track.scrollLeft<=4;
+  next.disabled=track.scrollLeft>=track.scrollWidth-track.clientWidth-4;
+}
+window.reelsSyncHome=function(){
+  const tampil=REELS.length>0&&currentView==="home";
+  secHome.hidden=!tampil;
+  secHome.style.display=tampil?"":"none";
+  if(tampil){panahUpdate();pilihKiri();}
+  else if(playingCard&&track.contains(playingCard))stopCard(playingCard);
+};
+function renderReels(){
+  track.innerHTML=REELS.slice(0,10).map(cardHtml).join("");
+  grid.innerHTML=REELS.length?REELS.map(cardHtml).join(""):'<p>Belum ada Reels/Shorts/VT.</p>';
+  document.getElementById("reelsLihatSemua").hidden=REELS.length<=10;
+  playingCard=null;
+  window.reelsSyncHome();
+}
+/* HP: reels paling kiri yang terlihat otomatis play, berganti mengikuti slide */
+function pilihKiri(){
+  if(window.innerWidth>760||currentView!=="home"||!REELS.length)return;
+  if(!boleh()){stopAll();return;}
+  const sr=secHome.getBoundingClientRect();
+  if(sr.bottom<70||sr.top>window.innerHeight-40){if(playingCard&&track.contains(playingCard))stopCard(playingCard);return;}
+  const tr=track.getBoundingClientRect();
+  let best=null,bestLeft=1e9;
+  track.querySelectorAll(".reel-card").forEach(c=>{
+    const r=c.getBoundingClientRect();
+    const terlihat=Math.min(r.right,tr.right)-Math.max(r.left,tr.left);
+    if(terlihat>r.width*0.55&&r.left<bestLeft){bestLeft=r.left;best=c;}
+  });
+  if(best&&best!==playingCard)playCard(best);
+  else if(!best&&playingCard&&track.contains(playingCard))stopCard(playingCard);
+}
+let scrollTick=false;
+track.addEventListener("scroll",()=>{
+  panahUpdate();
+  if(!scrollTick){scrollTick=true;requestAnimationFrame(()=>{scrollTick=false;pilihKiri();});}
+},{passive:true});
+window.addEventListener("scroll",()=>{if(window.innerWidth<=760)pilihKiri();},{passive:true});
+window.addEventListener("resize",()=>{panahUpdate();pilihKiri();});
+setInterval(()=>{if(window.innerWidth<=760)pilihKiri();},700);
+document.getElementById("reelsPrev").onclick=()=>track.scrollBy({left:-track.clientWidth,behavior:"smooth"});
+document.getElementById("reelsNext").onclick=()=>track.scrollBy({left:track.clientWidth,behavior:"smooth"});
+/* Desktop: hover otomatis play, lepas hover berhenti */
+const hoverMq=window.matchMedia("(hover:hover) and (min-width:761px)");
+[track,grid].forEach(box=>{
+  box.addEventListener("mouseover",e=>{
+    if(!hoverMq.matches)return;
+    const c=e.target.closest(".reel-card");
+    if(c&&!c.contains(e.relatedTarget))playCard(c);
+  });
+  box.addEventListener("mouseout",e=>{
+    if(!hoverMq.matches)return;
+    const c=e.target.closest(".reel-card");
+    if(c&&!c.contains(e.relatedTarget))stopCard(c);
+  });
+  box.addEventListener("click",e=>{
+    const c=e.target.closest(".reel-card");
+    if(c)openReelsPlayer(Number(c.dataset.reelIdx));
+  });
+});
+/* Page khusus /reels */
+window.openReelsPage=function(noRoute){
+  currentView="reels";currentArtist=null;
+  if(!noRoute)setRoute("/reels");
+  hideHome();
+  document.getElementById("allArtists").hidden=true;
+  document.getElementById("artistPage").hidden=true;
+  secPage.hidden=false;secPage.style.display="";
+  stopAll();
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+document.getElementById("reelsLihatSemua").onclick=()=>openReelsPage();
+document.querySelectorAll('a[href="#reels"]').forEach(a=>a.addEventListener("click",e=>{
+  e.preventDefault();openReelsPage();
+  const mm=document.getElementById("mobileMenu");if(mm)mm.classList.remove("open");
+}));
+/* Player besar vertikal + sebelumnya/berikutnya */
+window.reelsPlayerReset=function(){
+  const box=document.querySelector(".player-box");if(box)box.classList.remove("reels-mode");
+  const nav=document.getElementById("reelsNav");if(nav)nav.hidden=true;
+};
+function openReelsPlayer(i){
+  if(!REELS.length)return;
+  reelsIdx=((i%REELS.length)+REELS.length)%REELS.length;
+  const r=REELS[reelsIdx];
+  stopAll();
+  document.querySelector(".player-box").classList.add("reels-mode");
+  document.getElementById("reelsNav").hidden=REELS.length<2;
+  document.getElementById("btnGantiSumber").hidden=true;
+  document.getElementById("playerTitle").textContent=r.t||"Reels";
+  document.getElementById("playerMeta").textContent="Reels/Shorts/VT · "+(reelsIdx+1)+" dari "+REELS.length;
+  document.getElementById("player").style.display="flex";
+  const scr=document.getElementById("playerScreen");scr.style.padding="0";
+  if(r.link&&isDirect(r.link)){
+    scr.innerHTML='<video src="'+esc(r.link)+'" controls autoplay loop playsinline style="width:100%;height:100%;border-radius:18px;background:#000;object-fit:contain"></video>';
+  }else{
+    const e=embedOf(r);
+    if(e)scr.innerHTML='<iframe src="'+esc(embedAuto(e,false))+'" title="'+esc(r.t||"Reels")+'" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0;border-radius:18px;background:#000"></iframe>';
+    else scr.innerHTML='<div style="font-size:3rem">▶</div><div>Link reels tidak valid.</div>';
+  }
+}
+document.getElementById("reelsPlayerPrev").onclick=()=>openReelsPlayer(reelsIdx-1);
+document.getElementById("reelsPlayerNext").onclick=()=>openReelsPlayer(reelsIdx+1);
+document.addEventListener("keydown",e=>{
+  if(document.getElementById("player").style.display!=="flex")return;
+  if(!document.querySelector(".player-box.reels-mode"))return;
+  if(e.key==="ArrowRight")openReelsPlayer(reelsIdx+1);
+  else if(e.key==="ArrowLeft")openReelsPlayer(reelsIdx-1);
+});
+try{
+  firebase.database().ref("rizzadultSite/reels").on("value",snap=>{
+    const v=snap.val()||{};
+    REELS=Object.entries(v).map(([id,r])=>Object.assign({_id:id},r))
+      .filter(r=>r&&(r.link||r.embed))
+      .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+    renderReels();
+    if(pendingRoute&&pendingRoute.includes("/reels")){const r=pendingRoute;pendingRoute=null;routeReady=true;applyRoute(r);}
+  });
+}catch(e){}
 })();
 </script>
 </body>
